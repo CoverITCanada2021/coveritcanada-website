@@ -384,18 +384,57 @@ function foundLift() {
   return 0;
 }
 
+// ─── BUILDING ENVELOPE (how wide the interior is at a given height) ──────────
+// Doors are only limited by whether they actually fit under the roof line, not
+// a flat fraction of the building width — a narrow building can still take a
+// wide door as long as it's kept short enough to clear the arch/roof pitch.
+function envelopeHalfWidth(y) {
+  const H = peakH(), hw = cfg.width / 2;
+  if (y <= 0) return hw;
+  if (y >= H) return 0;
+  if (cfg.series === 'AR') {
+    const sw = cfg.sidewall;
+    if (y <= sw) return hw;
+    return hw * (1 - (y - sw) / (H - sw));
+  }
+  const r = y / H;
+  return hw * Math.sqrt(Math.max(0, 1 - r * r));
+}
+
+// Widest a row of `n` same-size doors (with `gap` between them) can be and still
+// clear the envelope at height h.
+function maxDoorWidthForHeight(h, margin, n = 1, gap = 1.8) {
+  const avail = envelopeHalfWidth(h) - margin;
+  if (avail <= 0) return 0;
+  return Math.max(0, (2 * avail - (n - 1) * gap) / n);
+}
+
+// Tallest a row of `n` doors of width `w` can be and still clear the envelope.
+function maxDoorHeightForWidth(w, margin, n = 1, gap = 1.8) {
+  const halfNeeded = margin + (n * w + (n - 1) * gap) / 2;
+  if (halfNeeded >= envelopeHalfWidth(0)) return 0;
+  let lo = 0, hi = peakH();
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (envelopeHalfWidth(mid) >= halfNeeded) lo = mid; else hi = mid;
+  }
+  return lo;
+}
+
 // ─── DOOR LAYOUT ─────────────────────────────────────────────────────────────
 function getDoorLayout(side) {
-  const H = peakH(), W = cfg.width;
+  const W = cfg.width;
   const isFront = side === 'front';
   const wallEnabled = isFront ? cfg.frontWall : cfg.backWall;
   if (!wallEnabled) return [];
 
   const nG = isFront ? cfg.frontGarage : cfg.backGarage;
   const nM = isFront ? cfg.frontMan : cfg.backMan;
-  const gW = Math.min(isFront ? cfg.frontGarageWidth : cfg.backGarageWidth, W * 0.24);
-  const gH = Math.min(isFront ? cfg.frontGarageHeight : cfg.backGarageHeight, H * 0.58);
-  const mW = 3.5, mH = 8.0;
+  // Garage width/height are already clamped to the building envelope by syncDoorLimits().
+  const gW = isFront ? cfg.frontGarageWidth : cfg.backGarageWidth;
+  const gH = isFront ? cfg.frontGarageHeight : cfg.backGarageHeight;
+  const mW = 3.5;
+  const mH = Math.min(8.0, Math.max(6, maxDoorHeightForWidth(mW, 0.6, Math.max(1, nM), 0.6)));
   const gap = 1.8;
   const doors = [];
 
@@ -691,14 +730,16 @@ function makeEndWallFraming(W, H, doors, heavy, lift, hasTruss = true, bottomExt
   baseMesh.position.set(0, 0.09, 0);
   group.add(baseMesh);
 
-  // Max door height — used to skip girts that cross door openings
-  const maxDoorH = doors.reduce((m, d) => Math.max(m, d.h), 0);
-
-  // Door frames (jambs extend down to grade when foundation is elevated)
+  // Door frames and leaves. Both the jambs AND the door leaf itself always run from
+  // grade (-bottomExtend) up to the header — an elevated foundation already leaves a
+  // gap here (see makeFoundation/makeConcreteBlocks), so the door has to fill it rather
+  // than floating above an empty cavity.
   const frameMat = new THREE.MeshStandardMaterial({ color:0x6a7a8a, roughness:0.4, metalness:0.65 });
+  const trackMat = new THREE.MeshStandardMaterial({ color:0x9aa2a8, roughness:0.4, metalness:0.6 });
   doors.forEach(d => {
     const fW = 0.22, fD = 0.3;
-    const jambH = d.h + 0.12 + bottomExtend;
+    const leafH = d.h + bottomExtend; // full leaf height: grade to header
+    const jambH = leafH + 0.12;
     const jambCy = -bottomExtend + jambH / 2;
 
     // Left jamb
@@ -715,52 +756,99 @@ function makeEndWallFraming(W, H, doors, heavy, lift, hasTruss = true, bottomExt
     group.add(hdr);
 
     if (d.type === 'garage') {
-      // Garage door panels (door leaf sits within the door opening, y=0..d.h)
-      const panels = Math.max(3, Math.round(d.h / 2));
-      const panelH = d.h / panels;
-      const doorMat = new THREE.MeshStandardMaterial({ color:0xd8d8d2, roughness:0.55, metalness:0.08 });
+      // Garage door panels — alternating tone for a ribbed steel-sectional look
+      const panels = Math.max(3, Math.round(leafH / 2));
+      const panelH = leafH / panels;
+      const doorMatA = new THREE.MeshStandardMaterial({ color:0xd8d8d2, roughness:0.55, metalness:0.08 });
+      const doorMatB = new THREE.MeshStandardMaterial({ color:0xcfcfc8, roughness:0.58, metalness:0.08 });
       for (let p = 0; p < panels; p++) {
-        const panel = new THREE.Mesh(new THREE.BoxGeometry(d.w - 0.1, panelH - 0.12, 0.1), doorMat);
-        panel.position.set(d.cx, (p + 0.5) * panelH, 0.14);
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(d.w - 0.1, panelH - 0.12, 0.1), p % 2 === 0 ? doorMatA : doorMatB);
+        panel.position.set(d.cx, -bottomExtend + (p + 0.5) * panelH, 0.14);
         group.add(panel);
       }
       // Subtle horizontal rails between panels (thin, recessed — no more thick "line")
       for (let p = 1; p < panels; p++) {
         const rail = new THREE.Mesh(new THREE.BoxGeometry(d.w - 0.12, 0.08, 0.08), frameMat);
-        rail.position.set(d.cx, p * panelH, 0.14);
+        rail.position.set(d.cx, -bottomExtend + p * panelH, 0.14);
         group.add(rail);
       }
-      // Handle
+      // Side tracks (rollers run the full leaf height, just inside the jambs)
+      [-1, 1].forEach(s => {
+        const track = new THREE.Mesh(new THREE.BoxGeometry(0.07, leafH + 0.3, 0.1), trackMat);
+        track.position.set(d.cx + s * (d.w / 2 - 0.04), -bottomExtend + (leafH + 0.3) / 2, 0.18);
+        group.add(track);
+      });
+      // Pull handle, set at a realistic reach height regardless of leaf height
       const handle = new THREE.Mesh(new THREE.BoxGeometry(d.w * 0.22, 0.07, 0.07),
         new THREE.MeshStandardMaterial({ color:0x888880, roughness:0.3, metalness:0.9 }));
-      handle.position.set(d.cx, panelH * 1.2, 0.25);
+      handle.position.set(d.cx, -bottomExtend + Math.min(leafH - 0.3, 4.0), 0.25);
       group.add(handle);
 
     } else {
-      // Man door — solid panel with window + handle
+      // Man door — solid panel with casing, kick plate, window, threshold and lever handle
+      const doorH = leafH - 0.06;
       const dMat = new THREE.MeshStandardMaterial({ color:0xd0d0ca, roughness:0.55, metalness:0.05 });
-      const door = new THREE.Mesh(new THREE.BoxGeometry(d.w - 0.08, d.h - 0.06, 0.1), dMat);
-      door.position.set(d.cx, (d.h - 0.06)/2, 0.14);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(d.w - 0.08, doorH, 0.1), dMat);
+      door.position.set(d.cx, -bottomExtend + doorH / 2, 0.14);
       group.add(door);
+
+      // Casing trim around the opening (sits slightly proud of the wall)
+      const casingMat = new THREE.MeshStandardMaterial({ color:0xf2f2ee, roughness:0.5, metalness:0.05 });
+      [-1, 1].forEach(s => {
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(0.1, leafH + 0.1, 0.07), casingMat);
+        trim.position.set(d.cx + s * (d.w / 2 + 0.07), -bottomExtend + (leafH + 0.1) / 2, 0.1);
+        group.add(trim);
+      });
+      const topTrim = new THREE.Mesh(new THREE.BoxGeometry(d.w + 0.28, 0.1, 0.07), casingMat);
+      topTrim.position.set(d.cx, d.h + 0.05, 0.1);
+      group.add(topTrim);
+
+      // Kick plate near the bottom
+      const kickMat = new THREE.MeshStandardMaterial({ color:0x8a8a84, roughness:0.4, metalness:0.5 });
+      const kick = new THREE.Mesh(new THREE.BoxGeometry(d.w - 0.1, 0.85, 0.11), kickMat);
+      kick.position.set(d.cx, -bottomExtend + 0.43, 0.145);
+      group.add(kick);
+
+      // Threshold strip at grade
+      const thresh = new THREE.Mesh(new THREE.BoxGeometry(d.w + 0.1, 0.06, 0.4),
+        new THREE.MeshStandardMaterial({ color:0x707070, roughness:0.5, metalness:0.6 }));
+      thresh.position.set(d.cx, -bottomExtend + 0.03, 0.2);
+      group.add(thresh);
+
+      // Window
       const winMat = new THREE.MeshStandardMaterial({ color:0x90b8c8, roughness:0.1, metalness:0.0, transparent:true, opacity:0.7 });
       const win = new THREE.Mesh(new THREE.BoxGeometry(d.w * 0.4, d.h * 0.22, 0.06), winMat);
       win.position.set(d.cx, d.h * 0.72, 0.21);
       group.add(win);
+
+      // Lever handle with backplate, at a fixed practical reach height from grade
+      const handleY = -bottomExtend + 3.0;
+      const backplate = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.02, 12),
+        new THREE.MeshStandardMaterial({ color:0x888880, roughness:0.25, metalness:0.95 }));
+      backplate.rotation.x = Math.PI / 2;
+      backplate.position.set(d.cx + d.w * 0.28, handleY, 0.2);
+      group.add(backplate);
       const hndl = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 8),
         new THREE.MeshStandardMaterial({ color:0x888880, roughness:0.25, metalness:0.95 }));
       hndl.rotation.x = Math.PI / 2;
-      hndl.position.set(d.cx + d.w * 0.28, d.h * 0.5, 0.22);
+      hndl.position.set(d.cx + d.w * 0.28, handleY, 0.22);
       group.add(hndl);
     }
   });
 
-  // Horizontal girts — only above the tallest door to avoid crossing door openings
-  const girtH = Math.min(H * 0.15, 6);
-  for (let gy = girtH; gy < Math.min(H * 0.3, 14); gy += girtH) {
-    if (gy < maxDoorH + 0.5) continue; // skip girts inside door zone
-    const girt = new THREE.Mesh(new THREE.BoxGeometry(W, 0.14, 0.18), mat);
-    girt.position.set(0, gy, 0);
-    group.add(girt);
+  // Horizontal girts across the wall, segmented around any door that reaches above
+  // them, so a closed wall reads as deliberate cladding lines rather than one stray
+  // bar — and an open wall never shows a girt cutting straight through a doorway.
+  const girtH = Math.max(3, Math.min(H * 0.12, 5));
+  for (let gy = girtH; gy < H * 0.9; gy += girtH) {
+    const crossingDoors = doors.filter(d => d.h > gy - 0.3);
+    visibleFrontSegments(W, crossingDoors, 0.5).forEach(seg => {
+      const len = seg.x2 - seg.x1;
+      if (len < 0.6) return;
+      const girt = new THREE.Mesh(new THREE.BoxGeometry(len, 0.14, 0.18), mat);
+      girt.position.set((seg.x1 + seg.x2) / 2, gy, 0);
+      group.add(girt);
+    });
   }
 
   return group;
@@ -988,18 +1076,33 @@ function makeFoundation(W, L, type, height, frontDoors = [], backDoors = []) {
   return group;
 }
 
-// A door wider than ~24% of the building width gets silently capped in getDoorLayout().
-// Keep the sliders (and stored cfg) in sync with that real limit so the number shown
-// always matches what's actually rendered.
-function syncGarageWidthLimits(W) {
-  const maxGW = Math.max(8, Math.floor(W * 0.24));
-  [['frontGarageWidth', 'sl-fgw', 'val-fgw'], ['backGarageWidth', 'sl-bgw', 'val-bgw']].forEach(([key, sliderId, valId]) => {
-    const sl = document.getElementById(sliderId);
-    sl.max = maxGW;
-    if (cfg[key] > maxGW) {
-      cfg[key] = maxGW;
-      sl.value = maxGW;
-      document.getElementById(valId).textContent = maxGW;
+// A garage door only fits where it actually clears the arch/roof envelope (see
+// maxDoorWidthForHeight/maxDoorHeightForWidth above) — not some flat fraction of
+// the building width. Keep the width/height sliders (and stored cfg) jointly in
+// sync with that real limit so the numbers shown always match what's rendered.
+const DOOR_MARGIN = 1.0; // clearance kept between a door's edge and the wall envelope
+
+function syncDoorLimits() {
+  [
+    [cfg.frontGarage, 'frontGarageWidth', 'sl-fgw', 'val-fgw', 'frontGarageHeight', 'sl-fgh', 'val-fgh'],
+    [cfg.backGarage,  'backGarageWidth',  'sl-bgw', 'val-bgw', 'backGarageHeight',  'sl-bgh', 'val-bgh']
+  ].forEach(([nG, wKey, wSliderId, wValId, hKey, hSliderId, hValId]) => {
+    const n = Math.max(1, nG);
+    const wSlider = document.getElementById(wSliderId);
+    const hSlider = document.getElementById(hSliderId);
+
+    const maxW = Math.min(40, Math.max(8, Math.floor(maxDoorWidthForHeight(cfg[hKey], DOOR_MARGIN, n))));
+    wSlider.max = maxW;
+    if (cfg[wKey] > maxW) {
+      cfg[wKey] = maxW; wSlider.value = maxW;
+      document.getElementById(wValId).textContent = maxW;
+    }
+
+    const maxH = Math.min(18, Math.max(8, Math.floor(maxDoorHeightForWidth(cfg[wKey], DOOR_MARGIN, n))));
+    hSlider.max = maxH;
+    if (cfg[hKey] > maxH) {
+      cfg[hKey] = maxH; hSlider.value = maxH;
+      document.getElementById(hValId).textContent = maxH;
     }
   });
 }
@@ -1024,7 +1127,7 @@ function buildBuilding() {
   }
 
   const W = cfg.width, L = cfg.length, H = peakH();
-  syncGarageWidthLimits(W);
+  syncDoorLimits();
   const ser = getSeries(), pro = getProfile();
   const heavy = ser.ribWeight === 'heavy';
   const lift  = foundLift();
