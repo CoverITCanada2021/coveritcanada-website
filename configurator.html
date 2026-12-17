@@ -88,7 +88,7 @@
     .cfg-cta { padding: 13px; }
     .quote-btn { display: block; width: 100%; padding: 12px; background: #111; color: #fff; text-decoration: none; text-align: center; border-radius: 8px; font-size: 0.87rem; font-weight: 700; letter-spacing: 0.03em; transition: background .12s; }
     .quote-btn:hover { background: #2a2a2a; }
-    .quote-note { font-size: 0.67rem; color: #bbb; text-align: center; margin-top: 7px; }
+    .quote-note { font-size: 0.67rem, color: #bbb; text-align: center; margin-top: 7px; }
 
     .cfg-viewport { flex: 1; position: relative; min-width: 0; overflow: hidden; }
     #three-canvas { display: block; }
@@ -1219,6 +1219,13 @@ function rebuildWidths() {
 function snapLengthToSpacing() {
   const profile = getProfile();
   const spacing = cfg.trussSpacing || profile.ribGap || 8;
+  if (profile.fixedLengths) {
+    const validLengths = profile.fixedLengths.filter(l => l % spacing === 0);
+    if (validLengths.length) {
+      cfg.length = validLengths.reduce((best, l) => Math.abs(l - cfg.length) < Math.abs(best - cfg.length) ? l : best, validLengths[0]);
+    }
+    return;
+  }
   const min = Math.ceil(profile.lenMin / spacing) * spacing;
   const max = Math.floor(profile.lenMax / spacing) * spacing;
   cfg.length = Math.max(min, Math.min(max, Math.round(cfg.length / spacing) * spacing));
@@ -1228,17 +1235,30 @@ function rebuildLength() {
   const profile = getProfile();
   const sw = document.getElementById('len-slider-wrap');
   const fw = document.getElementById('len-fixed-wrap');
+  const spacing = cfg.trussSpacing || profile.ribGap || 8;
   if (profile.fixedLengths) {
     sw.classList.add('hidden'); fw.classList.remove('hidden');
-    const fb = document.getElementById('fixed-len-btns'); fb.innerHTML = '';
-    profile.fixedLengths.forEach(l => {
-      const b = document.createElement('button');
-      b.className = 'fl-btn' + (l === cfg.length ? ' active' : '');
-      b.textContent = l + ' ft';
-      b.addEventListener('click', () => { cfg.length = l; fb.querySelectorAll('.fl-btn').forEach(x=>x.classList.remove('active')); b.classList.add('active'); buildBuilding(); });
-      fb.appendChild(b);
-    });
-    if (!profile.fixedLengths.includes(cfg.length)) { cfg.length = profile.fixedLengths[0]; fb.firstChild && fb.firstChild.classList.add('active'); }
+    const validLengths = profile.fixedLengths.filter(l => l % spacing === 0);
+    if (validLengths.length) {
+      snapLengthToSpacing();
+      const fb = document.getElementById('fixed-len-btns'); fb.innerHTML = '';
+      validLengths.forEach(l => {
+        const b = document.createElement('button');
+        b.className = 'fl-btn' + (l === cfg.length ? ' active' : '');
+        b.textContent = l + ' ft';
+        b.addEventListener('click', () => {
+          cfg.length = l;
+          fb.querySelectorAll('.fl-btn').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          buildBuilding();
+        });
+        fb.appendChild(b);
+      });
+      if (!validLengths.includes(cfg.length)) cfg.length = validLengths[0];
+    } else {
+      fw.classList.add('hidden');
+      sw.classList.remove('hidden');
+    }
   } else {
     sw.classList.remove('hidden'); fw.classList.add('hidden');
     const sl = document.getElementById('sl-l');
@@ -1268,6 +1288,8 @@ document.querySelectorAll('.s-btn').forEach(b => b.addEventListener('click', () 
 // Length slider
 document.getElementById('sl-l').addEventListener('input', e => {
   cfg.length = +e.target.value;
+  snapLengthToSpacing();
+  e.target.value = cfg.length;
   document.getElementById('val-l').textContent = cfg.length;
   buildBuilding();
 });
