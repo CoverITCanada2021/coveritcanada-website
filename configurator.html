@@ -769,6 +769,13 @@ function makeEndWallFraming(W, H, doors, heavy, lift, hasTruss = true, bottomExt
         panel.castShadow = true;
         group.add(panel);
       }
+      // The hole cut into the fabric for a garage door has an arched top that peaks
+      // at d.h in the center (see makeEndWallShape) but the flat-topped panel stack
+      // above only reaches d.h-0.06, leaving a thin crescent gap at the peak that
+      // shows whatever is behind the wall. Patch it with a small filler panel.
+      const archFill = new THREE.Mesh(new THREE.BoxGeometry(d.w - 0.1, 0.2, 0.1), doorMatA);
+      archFill.position.set(d.cx, d.h, -0.25);
+      group.add(archFill);
       // Rails between panels, mounted proud of the panel face. The camera looks
       // toward +z here, so anything meant to read as "in front of" the panel needs a
       // SMALLER z, not larger. The panel itself also has to sit clearly in front of
@@ -797,7 +804,7 @@ function makeEndWallFraming(W, H, doors, heavy, lift, hasTruss = true, bottomExt
       // Man door — dark steel-toned panel (reads clearly against any fabric colour),
       // with kick plate, window, threshold and lever handle. Same forward offset as
       // the garage panel above, for the same reason: it has to clear the truss bulge.
-      const doorH = leafH - 0.06;
+      const doorH = leafH; // flush with the hole's flat top (see makeEndWallShape) — no reveal gap to leak through
       const dMat = new THREE.MeshStandardMaterial({ color:0x4b5460, roughness:0.5, metalness:0.2 });
       const door = new THREE.Mesh(new THREE.BoxGeometry(d.w - 0.08, doorH, 0.1), dMat);
       door.position.set(d.cx, -bottomExtend + doorH / 2, -0.25);
