@@ -55,6 +55,9 @@
     .p-btn.active, .w-btn.active, .d-btn.active, .f-btn.active { border-color: #111; background: #111; color: #fff; }
     .p-desc { margin-top: 7px; font-size: 0.67rem; color: #888; line-height: 1.4; padding: 6px 8px; background: #efefed; border-radius: 5px; }
 
+    .form-select-cfg, .form-input-cfg { width: 100%; padding: 8px 10px; border: 2px solid #ddd; border-radius: 6px; font-size: 0.8rem; font-family: inherit; color: #333; background: #fff; }
+    .form-select-cfg:focus, .form-input-cfg:focus { outline: none; border-color: #111; }
+
     .fl-btn { flex: 1; padding: 8px 4px; border: 2px solid #ddd; background: #fff; border-radius: 6px; cursor: pointer; text-align: center; font-size: 0.82rem; font-weight: 700; color: #555; transition: border-color .12s, background .12s; }
     .fl-btn.active { border-color: #111; background: #111; color: #fff; }
 
@@ -270,6 +273,38 @@
       <div><div class="door-col-lbl">Back Wall</div><div class="btn-row"><button class="d-btn active" data-bm="0" aria-pressed="true">0</button><button class="d-btn" data-bm="1" aria-pressed="false">1</button><button class="d-btn" data-bm="2" aria-pressed="false">2</button></div></div>
     </div>
   </div>
+  <!-- USAGE -->
+  <div class="cfg-sec">
+    <div class="cfg-sec-ttl">Project Usage</div>
+    <select id="sel-usage" class="form-select-cfg">
+      <option value="">Select intended use...</option>
+      <optgroup label="Agricultural">
+        <option>Agricultural bulk warehousing</option>
+        <option>Non-bulk agricultural use</option>
+        <option>Breeding</option>
+        <option>Equestrian arena</option>
+      </optgroup>
+      <optgroup label="Industrial">
+        <option>Industrial bulk warehousing</option>
+        <option>Industrial non-bulk warehousing</option>
+        <option>Industrial work area</option>
+      </optgroup>
+      <optgroup label="Transport">
+        <option>Airport area</option>
+      </optgroup>
+      <optgroup label="Public">
+        <option>Public place</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <!-- LOCATION -->
+  <div class="cfg-sec">
+    <div class="cfg-sec-ttl">Project Location</div>
+    <input type="text" id="inp-address" class="form-input-cfg" placeholder="Street address (optional)" autocomplete="street-address">
+    <input type="text" id="inp-postal" class="form-input-cfg" placeholder="Postal code" autocomplete="postal-code" style="margin-top:7px">
+  </div>
+
   <!-- SPECS -->
   <div class="cfg-sec">
     <div class="cfg-sec-ttl">Your Building</div>
@@ -366,7 +401,8 @@ const cfg = {
   frontGarageWidth:12, frontGarageHeight:10,
   backGarageWidth:12, backGarageHeight:10,
   foundation:'anchor', foundHeight:2, sidewall:13, blockLen:10,
-  trussSpacing:8
+  trussSpacing:8,
+  usage:'', address:'', postalCode:''
 };
 
 const getSeries  = () => SERIES[cfg.series];
@@ -1324,6 +1360,9 @@ function updateUI() {
   if (found.hasHeight) quoteParams.foundationHeight = cfg.foundHeight;
   if (found.hasBlockLen) quoteParams.blockLength = cfg.blockLen;
   if (cfg.series === 'AR') quoteParams.sidewall = cfg.sidewall;
+  if (cfg.usage) quoteParams.usage = cfg.usage;
+  if (cfg.address) quoteParams.address = cfg.address;
+  if (cfg.postalCode) quoteParams.postalCode = cfg.postalCode;
   const p = new URLSearchParams(quoteParams);
   document.getElementById('quote-link').href = `contact.html?${p}`;
 }
@@ -1575,6 +1614,20 @@ document.querySelectorAll('[data-bm]').forEach(b => b.addEventListener('click', 
     buildBuilding();
   });
 });
+// Usage / project location — these don't affect the 3D model, only the quote link
+document.getElementById('sel-usage').addEventListener('change', e => {
+  cfg.usage = e.target.value;
+  updateUI();
+});
+document.getElementById('inp-address').addEventListener('input', e => {
+  cfg.address = e.target.value;
+  updateUI();
+});
+document.getElementById('inp-postal').addEventListener('input', e => {
+  cfg.postalCode = e.target.value;
+  updateUI();
+});
+
 // Reset camera
 document.getElementById('reset-cam').addEventListener('click', fitCamera);
 

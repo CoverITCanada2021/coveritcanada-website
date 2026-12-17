@@ -367,24 +367,53 @@ function validateContactForm(form) {
 (function () {
   const p = new URLSearchParams(window.location.search);
   if (!p.get('series') && !p.get('profile') && !p.get('width')) return;
+
   const service = document.getElementById('cf-service');
   if (service) service.value = 'MegaDome Building';
-  const summary = [
+
+  // Describe one end wall: open, or how many garage/man doors it has (and the
+  // garage door's own size, since that's chosen per wall in the configurator).
+  function wallLine(label, wallParam, nGParam, gwParam, ghParam, nMParam) {
+    if (p.get(wallParam) === 'false') return label + ': open (no wall)';
+    const nG = parseInt(p.get(nGParam) || '0', 10);
+    const nM = parseInt(p.get(nMParam) || '0', 10);
+    const parts = [];
+    if (nG > 0) parts.push(nG + ' garage door' + (nG > 1 ? 's' : '') + ' (' + (p.get(gwParam) || '?') + ' ft W x ' + (p.get(ghParam) || '?') + ' ft H)');
+    if (nM > 0) parts.push(nM + ' man door' + (nM > 1 ? 's' : ''));
+    return label + ': ' + (parts.length ? parts.join(', ') : 'no doors');
+  }
+
+  const lines = [
     'Configurator request',
-    'Series: ' + (p.get('series') || ''),
-    'Profile: ' + (p.get('profile') || ''),
-    'Width: ' + (p.get('width') || '') + ' ft',
-    'Length: ' + (p.get('length') || '') + ' ft',
-    'Peak height: ' + (p.get('height') || '') + ' ft',
+    'Series: ' + (p.get('series') || '') + ' · ' + (p.get('profile') || ''),
+    'Size: ' + (p.get('width') || '?') + ' ft W x ' + (p.get('length') || '?') + ' ft L x ' + (p.get('height') || '?') + ' ft H',
     'Colour: ' + (p.get('colour') || ''),
-    'Foundation: ' + (p.get('foundation') || ''),
-    'Garage doors: ' + (p.get('garageDoors') || ''),
-    'Man doors: ' + (p.get('manDoors') || ''),
-    'Configurator link: ' + window.location.origin + '/configurator.html?' + p
-  ].join('
-');
+    'Foundation: ' + (p.get('foundation') || '') +
+      (p.get('foundationHeight') ? ' (' + p.get('foundationHeight') + ' ft)' : '') +
+      (p.get('blockLength') ? ', ' + p.get('blockLength') + ' ft block length' : '')
+  ];
+  if (p.get('sidewall')) lines.push('Sidewall height: ' + p.get('sidewall') + ' ft');
+  lines.push(wallLine('Front wall', 'frontWall', 'frontGarage', 'frontGarageWidth', 'frontGarageHeight', 'frontMan'));
+  lines.push(wallLine('Back wall', 'backWall', 'backGarage', 'backGarageWidth', 'backGarageHeight', 'backMan'));
+  lines.push('Truss spacing: ' + (p.get('trussSpacing') || '') + ' ft');
+  if (p.get('usage')) lines.push('Intended use: ' + p.get('usage'));
+  if (p.get('address')) lines.push('Project address: ' + p.get('address'));
+  if (p.get('postalCode')) lines.push('Postal code: ' + p.get('postalCode'));
+  lines.push('Configurator link: ' + window.location.origin + '/configurator.html?' + p);
+
+  const summary = lines.join('\n');
+
   const message = document.querySelector('textarea[name="message"]');
   if (message) message.value = summary;
+
+  // Prefill the required project-location field from the address/postal code
+  // captured in the configurator, if the visitor supplied either.
+  const locationInput = document.getElementById('cf-location');
+  if (locationInput && !locationInput.value) {
+    const loc = [p.get('address'), p.get('postalCode')].filter(Boolean).join(', ');
+    if (loc) locationInput.value = loc;
+  }
+
   const form = document.querySelector('.contact-form form');
   if (form) {
     const hidden = document.createElement('input');
@@ -395,375 +424,6 @@ function validateContactForm(form) {
   }
 })();
 </script>
-<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
-<script defer src="/_vercel/insights/script.js"></script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <link rel="icon" type="image/png" href="favicon.png">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact CoverIT Canada | Fabric Building Quotes Ontario</title>
-  <meta name="description" content="Contact CoverIT Canada for fabric building quotes across Ontario. New installations, repair, re-covering, insulation. Call 1-844-242-6837 or email us.">
-    <meta property="og:title" content="Contact CoverIT Canada | Fabric Building Quotes Ontario">
-  <meta property="og:description" content="Contact CoverIT Canada for fabric building installation, repair, re-covering, MegaDome, and insulation quotes across Ontario. Call 1-844-242-6837 or email info@coveritcanada.com.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://www.coveritcanada.com/contact.html">
-  <meta property="og:image" content="https://www.coveritcanada.com/images/saltstorage.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <link rel="canonical" href="https://www.coveritcanada.com/contact.html">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"CoverIT Canada Inc","telephone":"+18442426837","email":"info@coveritcanada.com","url":"https://www.coveritcanada.com","address":{"@type":"PostalAddress","streetAddress":"7398 Yonge St Suite #402","addressLocality":"Thornhill","addressRegion":"ON","postalCode":"L4J8J2","addressCountry":"CA"},"areaServed":{"@type":"Province","name":"Ontario"},"openingHours":"Mo-Fr 08:00-17:00","priceRange":"$$"}</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=3">
-  <link rel="stylesheet" href="css/inner.css?v=3">
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-7NCJBRK8EL"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-7NCJBRK8EL');</script>
-</head>
-<body>
-
-
-<nav class="nav">
-  <a href="/" class="nav-logo"><img src="brand_assets/thumbnail_Cover It Logo v2(4).png" alt="CoverIT Canada" class="nav-logo-img" width="722" height="250" decoding="async" loading="eager"></a>
-  <div class="nav-links">
-    <a href="/">Home</a>
-    <a href="installation.html">Installation</a>
-    <a href="maintenance.html">Maintenance</a>
-    <a href="repair.html">Repair</a>
-    <a href="megadome.html">MegaDome</a>
-    <a href="insulation.html">Insulation</a>
-    <a href="about.html">About</a>
-    <a href="contact.html" class="nav-cta active">Get Your Price</a>
-  </div>
-  <button class="nav-hamburger" type="button" aria-label="Open menu" aria-controls="nav-mobile" aria-expanded="false"><span></span><span></span><span></span></button>
-</nav>
-<nav class="nav-mobile" id="nav-mobile" aria-label="Mobile navigation">
-  <a href="/">Home</a>
-  <a href="installation.html">Installation</a>
-    <a href="maintenance.html">Maintenance</a>
-  <a href="repair.html">Repair</a>
-  <a href="megadome.html">MegaDome</a>
-    <a href="insulation.html">Insulation</a>
-  <a href="about.html">About</a>
-  <a href="contact.html">Get Your Price →</a>
-</nav>
-<div class="mobile-cta-bar" aria-label="Quick contact actions">
-  <a href="tel:18442426837" class="mobile-cta-call">Call Now</a>
-  <a href="contact.html" class="mobile-cta-quote">Get Your Price in 24 Hours</a>
-</div>
-
-<section class="page-hero">
-  <div class="page-hero-content">
-    <div class="page-eyebrow">Get In Touch</div>
-    <h1 class="page-h1">Contact<br><em>CoverIT Canada</em></h1>
-    <p class="page-hero-sub">Ready to talk about your project? Call us, send an email, or fill out the form below. We respond quickly and give straight, honest answers — no pressure, no runaround.</p>
-  </div>
-</section>
-
-<!-- CONTACT + FORM -->
-<section class="sec sec-white reveal">
-  <div class="contact-grid">
-    <div>
-      <div class="eyebrow">Reach Us Directly</div>
-      <h2 class="h2" style="margin-bottom:32px">Get in<br><em>Touch</em></h2>
-      <div class="contact-details">
-        <div class="contact-item">
-          <div class="contact-icon">📞</div>
-          <div>
-            <div class="contact-label">Phone</div>
-            <div class="contact-val"><a href="tel:18442426837">1-844-242-6837</a> (Toll free)<br><a href="tel:7059307933">705-930-7933</a> (Direct)</div>
-          </div>
-        </div>
-        <div class="contact-item">
-          <div class="contact-icon">✉</div>
-          <div>
-            <div class="contact-label">Email</div>
-            <div class="contact-val"><a href="mailto:info@coveritcanada.com">info@coveritcanada.com</a><br>We respond <strong>same business day</strong>.</div>
-          </div>
-        </div>
-        <div class="contact-item">
-          <div class="contact-icon">📍</div>
-          <div>
-            <div class="contact-label">Head Office</div>
-            <div class="contact-val">6D — 7398 Yonge St, Suite #402<br>Thornhill, Ontario, L4J8J2</div>
-          </div>
-        </div>
-        <div class="contact-item">
-          <div class="contact-icon">🔧</div>
-          <div>
-            <div class="contact-label">Operations Yard</div>
-            <div class="contact-val">Peterborough, Ontario<br>Centrally located for province-wide service</div>
-          </div>
-        </div>
-        <div class="contact-item">
-          <div class="contact-icon">🕐</div>
-          <div>
-            <div class="contact-label">Business Hours</div>
-            <div class="contact-val">Monday — Friday: 8:00 AM — 5:00 PM<br>After-hours calls accepted for urgent repairs</div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div>
-      <div class="contact-form">
-        <div class="eyebrow">Get Your Price in 24 Hours</div>
-        <div class="form-title">Tell Us About<br>Your Project</div>
-        <p class="form-sub">The more detail you provide, the faster we can give you a real number. We respond within one business day.</p>
-        <form action="https://formspree.io/f/mzdjqoan" method="POST" onsubmit="return validateContactForm(this)">
-          <!-- Honeypot — hidden from humans, filled by bots -->
-          <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
-          <!-- Time check — filled on page load -->
-          <input type="hidden" name="_loadtime" id="cf-loadtime">
-
-          <div class="form-group">
-            <label class="form-label">Your Name <span style="color:#e05a2b">*</span></label>
-            <input type="text" name="name" id="cf-name" placeholder="John Smith" class="form-input" required autocomplete="name" aria-describedby="cf-name-err">
-            <div id="cf-name-err" class="form-error" role="alert">Your name is required</div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Phone Number <span style="color:#e05a2b">*</span></label>
-            <input type="tel" name="phone" id="cf-phone" placeholder="705-555-0100" class="form-input" required autocomplete="tel" aria-describedby="cf-phone-err">
-            <div id="cf-phone-err" class="form-error" role="alert">A valid Canadian phone number is required (e.g. 705-555-0100)</div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Email <span style="color:#e05a2b">*</span></label>
-            <input type="email" name="email" id="cf-email" placeholder="john@yourfarm.com" class="form-input" required autocomplete="email" aria-describedby="cf-email-err">
-            <div id="cf-email-err" class="form-error" role="alert">A valid email address is required</div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">What Do You Need? <span style="color:#e05a2b">*</span></label>
-            <select name="service" id="cf-service" class="form-select" required aria-describedby="cf-service-err">
-              <option value="">Select a service...</option>
-              <option>New Fabric Building Installation</option>
-              <option>Fabric Building Repair</option>
-              <option>Re-covering (Existing Building)</option>
-              <option>MegaDome Building</option>
-              <option>Insulation</option>
-              <option>Maintenance Visit</option>
-              <option>Permit Assistance</option>
-              <option>Not Sure Yet</option>
-            </select>
-            <div id="cf-service-err" class="form-error" role="alert">Please select a service</div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Project Location <span style="color:#e05a2b">*</span></label>
-            <input type="text" name="location" id="cf-location" placeholder="e.g. Peterborough, ON or K9J 7A1" class="form-input" required autocomplete="address-level2" aria-describedby="cf-location-err">
-            <div id="cf-location-err" class="form-error" role="alert">Project location is required</div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Intended Use</label>
-            <select name="intended_use" class="form-select">
-              <option value="">Select intended use...</option>
-              <option>Farm equipment storage</option>
-              <option>Livestock or dairy barn</option>
-              <option>Hay or grain storage</option>
-              <option>Contractor or workshop</option>
-              <option>Salt or sand storage</option>
-              <option>Mining or industrial</option>
-              <option>Commercial warehouse</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Approximate Size</label>
-            <select name="approximate_size" class="form-select">
-              <option value="">Select approximate size...</option>
-              <option>Under 30×60 (small)</option>
-              <option>30×60 — 40×80 (medium)</option>
-              <option>40×80 — 60×120 (large)</option>
-              <option>Over 60×120 (commercial/industrial)</option>
-              <option>Not sure yet</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Project Timeline</label>
-            <select name="timeline" class="form-select">
-              <option value="">Select timeline...</option>
-              <option>ASAP — need it this season</option>
-              <option>Within 3 months</option>
-              <option>3–6 months</option>
-              <option>6–12 months</option>
-              <option>Just researching</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Budget Range <span style="font-size:12px;color:#aaa;font-weight:400">(optional — helps us recommend the right solution)</span></label>
-            <select name="budget_range" class="form-select">
-              <option value="">Prefer not to say</option>
-              <option>Under $75,000</option>
-              <option>$75,000 – $150,000</option>
-              <option>$150,000 – $300,000</option>
-              <option>Over $300,000</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Anything Else?</label>
-            <textarea name="message" class="form-textarea" placeholder="Foundation preferences, existing structure, special requirements, questions..."></textarea>
-          </div>
-          <button type="submit" id="cf-submit" class="form-submit">Get Your Building Price in 24 Hours →</button>
-          <p class="form-note">Or call us directly at <a href="tel:18442426837" style="color:#111;font-weight:600">1-844-242-6837</a></p>
-        </form>
-
-<script>
-(function(){ document.getElementById('cf-loadtime').value = Date.now(); })();
-
-var CF_PHONE = /^(\+?1[-.\s]?)?(\(?\d{3}\)?[-.\s]?)?\d{3}[-.\s]?\d{4}$/;
-var CF_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-function cfField(id, errId, isOk, borderCol) {
-  var el = document.getElementById(id);
-  var err = document.getElementById(errId);
-  if (!el) return;
-  err.style.display = isOk ? 'none' : 'block';
-  el.style.borderColor = isOk ? '' : '#e05a2b';
-  el.setAttribute('aria-invalid', isOk ? 'false' : 'true');
-}
-
-function validateContactForm(form) {
-  // Time check — reject if submitted in under 4 seconds
-  var loaded = parseInt(document.getElementById('cf-loadtime').value, 10);
-  if (!loaded || (Date.now() - loaded) < 4000) return false;
-
-  var ok = true;
-  var name     = document.getElementById('cf-name').value.trim();
-  var phone    = document.getElementById('cf-phone').value.trim();
-  var email    = document.getElementById('cf-email').value.trim();
-  var svc      = document.getElementById('cf-service').value;
-  var location = document.getElementById('cf-location').value.trim();
-
-  cfField('cf-name',     'cf-name-err',     name.length >= 2,     '');
-  cfField('cf-phone',    'cf-phone-err',    CF_PHONE.test(phone), '');
-  cfField('cf-email',    'cf-email-err',    CF_EMAIL.test(email), '');
-  cfField('cf-service',  'cf-service-err',  svc !== '',           '');
-  cfField('cf-location', 'cf-location-err', location.length >= 2, '');
-
-  if (name.length < 2 || !CF_PHONE.test(phone) || !CF_EMAIL.test(email) || svc === '' || location.length < 2) ok = false;
-
-  if (ok) {
-    var btn = document.getElementById('cf-submit');
-    btn.disabled = true;
-    btn.textContent = 'Sending…';
-  }
-  return ok;
-}
-</script>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- WHAT TO EXPECT -->
-<section class="sec sec-gray reveal">
-  <div class="two-col">
-    <div>
-      <div class="eyebrow">How It Works</div>
-      <h2 class="h2">What to Expect<br><em>When You Reach Out</em></h2>
-      <p class="about-story">Getting a quote from CoverIT Canada is straightforward. You reach out, we ask a few questions about your site, intended use, and size requirements, and we give you a clear, honest answer — no pressure and no vague estimates that change later.</p>
-      <p class="about-story">Most fabric building quotes can be turned around within one business day. For larger or more complex projects — multi-span structures, municipal contracts, or mine site deployments — we'll schedule a site visit or a call to make sure we understand exactly what you need before putting numbers together.</p>
-      <p class="about-story">We've been doing this for over 15 years. We know what works in Ontario's climate, what the permit process looks like in different municipalities, and what questions you should be asking before you commit to a structure. Whether you're a farmer in Huron County, a municipality in Northern Ontario, or a contractor in the GTA, we'll give you the same straight answer.</p>
-    </div>
-    <div>
-      <div class="feat-list">
-        <div class="feat-item"><div class="feat-num">1</div><div><div class="feat-title">Call or fill out the form</div><div class="feat-desc">Tell us your location, what you're storing or doing, and the approximate size you have in mind.</div></div></div>
-        <div class="feat-item"><div class="feat-num">2</div><div><div class="feat-title">We follow up same day</div><div class="feat-desc">A real person on our team calls or emails back — not an automated system.</div></div></div>
-        <div class="feat-item"><div class="feat-num">3</div><div><div class="feat-title">Receive a clear quote</div><div class="feat-desc">We provide pricing for the building, installation, and any site-specific requirements upfront.</div></div></div>
-        <div class="feat-item"><div class="feat-num">4</div><div><div class="feat-title">We handle everything</div><div class="feat-desc">Our own crew does the installation — no subcontractors. We stay on the job until it's done right.</div></div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- SERVICE AREA -->
-<section class="sec sec-dark reveal">
-  <ul class="support-list" aria-label="Ontario regions served"><li>Central Ontario and Greater Toronto Area</li><li>Eastern Ontario including Ottawa and Kingston</li><li>Northern Ontario including Sudbury and Thunder Bay</li><li>Southwestern Ontario including London and Hamilton</li><li>Northwestern Ontario mining regions</li></ul>
-  <div class="eyebrow-w">Service Area</div>
-  <h2 class="h2-w">We Serve All of<br><em>Ontario</em></h2>
-  <p style="font-size:16px;color:rgba(255,255,255,0.65);max-width:700px;line-height:1.8;margin-bottom:40px;">CoverIT Canada installs, repairs, and re-covers fabric buildings across the entire province of Ontario. Our head office is in Thornhill and our operations yard is in Peterborough — centrally located to reach projects from Windsor to Timmins, from Ottawa to the Lakehead. We regularly work in the GTA, cottage country, agricultural regions, Northern Ontario mine sites, and everywhere in between. No project is too remote.</p>
-  <div class="service-area-grid">
-    <div class="area-box"><div class="area-region">Toronto & GTA</div><div class="area-cities">Thornhill · Barrie · Hamilton · Oshawa · Mississauga · Vaughan · Ajax · Pickering · Newmarket</div></div>
-    <div class="area-box"><div class="area-region">Eastern Ontario</div><div class="area-cities">Peterborough · Lindsay · Kawartha Lakes · Kingston · Ottawa · Morrisburg · Belleville</div></div>
-    <div class="area-box"><div class="area-region">Northern Ontario</div><div class="area-cities">Sudbury · Thunder Bay · Sault Ste. Marie · Timmins · Red Lake · North Bay · Kenora</div></div>
-    <div class="area-box"><div class="area-region">Western Ontario</div><div class="area-cities">London · Kitchener · Windsor · Guelph · Brantford · St. Thomas · Sarnia</div></div>
-  </div>
-</section>
-
-<footer class="footer">
-  <div class="footer-grid">
-    <div>
-      <div class="footer-logo"><img src="brand_assets/thumbnail_Cover It Logo v2(4).png" alt="CoverIT Canada" class="footer-logo-img" width="722" height="250" decoding="async" loading="eager"></div>
-      <p class="footer-tagline">Ontario's trusted fabric building specialists. New installations, repair, re-covering, and insulation for farms, municipalities, mining, and businesses.</p>
-      <div class="footer-contact">📞 <a href="tel:18442426837">1-844-242-6837</a></div>
-      <div class="footer-contact">📱 <a href="tel:7059307933">705-930-7933</a></div>
-      <div class="footer-contact">✉ <a href="mailto:info@coveritcanada.com">info@coveritcanada.com</a></div>
-      <div class="footer-contact">📍 Thornhill, Ontario, Canada</div>
-      <div class="footer-badge">✓ MegaDome Authorized Dealer — Ontario</div>
-      <div class="footer-social">
-        <a href="https://www.facebook.com/profile.php?id=100070341905882" target="_blank" rel="noopener" aria-label="CoverIT Canada on Facebook" class="footer-social-link">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-        </a>
-        <a href="https://www.instagram.com/coverit_canada/" target="_blank" rel="noopener" aria-label="CoverIT Canada on Instagram" class="footer-social-link">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
-        </a>
-      </div>
-    </div>
-    <div>
-      <div class="footer-col-title">Services</div>
-      <div class="footer-links">
-        <a href="installation.html">New Installation</a>
-        <a href="maintenance.html">Maintenance</a>
-        <a href="permits.html">Permit Assistance</a>
-        <a href="repair.html">Repair & Re-cover</a>
-        <a href="insulation.html">Insulation</a>
-        <a href="megadome.html">MegaDome Buildings</a>
-      </div>
-    </div>
-    <div>
-      <div class="footer-col-title">Locations</div>
-      <div class="footer-links">
-        <a href="fabric-buildings-barrie-ontario.html">Barrie, ON</a>
-        <a href="fabric-buildings-ottawa-ontario.html">Ottawa, ON</a>
-        <a href="fabric-buildings-sudbury-ontario.html">Sudbury, ON</a>
-        <a href="fabric-buildings-thunder-bay-ontario.html">Thunder Bay, ON</a>
-        <a href="fabric-buildings-peterborough-ontario.html">Peterborough, ON</a>
-        <a href="fabric-buildings-kingston-ontario.html">Kingston, ON</a>
-        <a href="fabric-buildings-london-ontario.html">London, ON</a>
-        <a href="fabric-buildings-hamilton-ontario.html">Hamilton, ON</a>
-      </div>
-    </div>
-    <div>
-      <div class="footer-col-title">Industries</div>
-      <div class="footer-links">
-        <a href="installation.html">Agricultural & Farms</a>
-        <a href="megadome.html">Municipal & Public Works</a>
-        <a href="installation.html">Mining & Extraction</a>
-        <a href="installation.html">Commercial & Industrial</a>
-      </div>
-    </div>
-    <div>
-      <div class="footer-col-title">Company</div>
-      <div class="footer-links">
-        <a href="about.html">About Us</a>
-        <a href="gallery.html">Project Gallery</a>
-        <a href="fabric-buildings-vs-steel-buildings-ontario.html">Fabric vs Steel</a>
-        <a href="megadome-vs-coverall-ontario.html">MegaDome vs Coverall</a>
-        <a href="fabric-building-cost-ontario.html">Cost Guide</a>
-        <a href="contact.html">Contact Us</a>
-        <a href="terms.html">Terms & Conditions</a>
-        <a href="https://share.google/b9FYoAaF4nysvHr6X" target="_blank" rel="noopener">Find Us on Google ↗</a>
-      </div>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    <span>© 2026 CoverIT Canada Inc. All rights reserved.</span>
-    <span>Fabric Buildings Ontario | Installation • MegaDome • Repair • Insulation</span>
-  </div>
-</footer>
-
-<a href="#contact-form" class="sticky-cta" onclick="document.querySelector('.contact-form').scrollIntoView({behavior:'smooth'});return false;">Get Your Building Price in 24 Hours</a>
-<script src="js/main.js"></script>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
