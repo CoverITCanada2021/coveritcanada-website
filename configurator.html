@@ -106,9 +106,10 @@
       html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
       .cfg-nav { height: 56px; }
       html, body { height: auto; overflow: auto; }
-      .cfg-layout { flex-direction: column-reverse; width: 100%; }
+      .cfg-layout { display: block; width: 100%; height: auto !important; min-height: 0; }
       .cfg-sidebar { width: 100%; max-width: 100%; }
-      .cfg-viewport { height: 58vw; min-height: 230px; width: 100%; }
+      .cfg-viewport { height: 48vh; min-height: 300px; width: 100%; }
+      .cfg-sidebar { height: auto; overflow-y: visible; }
       .foundation-badge { display: none; }
     }
   </style>
