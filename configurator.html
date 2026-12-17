@@ -307,7 +307,7 @@ const SERIES = {
       HP:{
         label:'HP', ribGap:8, fixedLengths:null, lenMin:40, lenMax:400, lenStep:8,
         desc:'24" double arch. Heights optimised for agricultural & general storage. Good eave clearance.',
-        sizes:{50:{D:22.75,B4:9.83},60:{D:24.25,B4:9.25},70:{D:25.92,B4:9.25},80:{D:27.50,B4:9.25},90:{D:29.17,B4:9.25}}
+        sizes:{33:{D:23.08,B4:16.33},40:{D:24.08,B4:16.33},50:{D:22.75,B4:9.83},60:{D:24.25,B4:9.25},70:{D:25.92,B4:9.25},80:{D:27.50,B4:9.25},90:{D:29.17,B4:9.25}}
       },
       XP:{
         label:'XP', ribGap:8, fixedLengths:null, lenMin:40, lenMax:400, lenStep:8,
@@ -1033,6 +1033,26 @@ function buildBuilding() {
     const fr2 = makeEndWallFraming(W, H, [], heavy, lift, true, 0);
     fr2.position.z = L; fr2.rotation.y = Math.PI;
     structure.add(fr2);
+
+    // Back-wall atmospheric shutter
+    if (cfg.garageDoors > 0) {
+      const shutterMat = new THREE.MeshStandardMaterial({ color:0xb9c6cc, roughness:0.55, metalness:0.15 });
+      const shutter = new THREE.Mesh(new THREE.BoxGeometry(5.5, 4.5, 0.12), shutterMat);
+      shutter.position.set(0, 2.25, L + 0.15);
+      shutter.castShadow = true;
+      structure.add(shutter);
+    }
+
+    // Side man doors at 100 ft intervals
+    const sideDoorMat = new THREE.MeshStandardMaterial({ color:0xd0d0ca, roughness:0.55, metalness:0.05 });
+    for (let z = 100; z < L - 20; z += 100) {
+      for (const side of [-1, 1]) {
+        const door = new THREE.Mesh(new THREE.BoxGeometry(0.12, 7.5, 3.5), sideDoorMat);
+        door.position.set(side * (W / 2 + 0.02), 3.75, z);
+        door.castShadow = true;
+        structure.add(door);
+      }
+    }
 
     // Structural trusses along building length (every ribGap ft)
     const step = cfg.trussSpacing || pro.ribGap;
