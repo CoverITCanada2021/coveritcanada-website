@@ -713,7 +713,7 @@ function makeEndWallShape(W, H, doors) {
   return new THREE.ShapeGeometry(shape, 48);
 }
 
-// ─── END WALL FRAMING (steel columns, girts, arch truss) ─────────────────────
+// ─── END WALL FRAMING (steel columns, doors, arch truss) ─────────────────────
 function makeEndWallFraming(W, H, doors, heavy, lift, hasTruss = true, bottomExtend = 0) {
   const group = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({ color:0x7888a0, roughness:0.38, metalness:0.72 });
@@ -835,21 +835,6 @@ function makeEndWallFraming(W, H, doors, heavy, lift, hasTruss = true, bottomExt
       group.add(hndl);
     }
   });
-
-  // Horizontal girts across the wall, segmented around any door that reaches above
-  // them, so a closed wall reads as deliberate cladding lines rather than one stray
-  // bar — and an open wall never shows a girt cutting straight through a doorway.
-  const girtH = Math.max(3, Math.min(H * 0.12, 5));
-  for (let gy = girtH; gy < H * 0.9; gy += girtH) {
-    const crossingDoors = doors.filter(d => d.h > gy - 0.3);
-    visibleFrontSegments(W, crossingDoors, 0.5).forEach(seg => {
-      const len = seg.x2 - seg.x1;
-      if (len < 0.6) return;
-      const girt = new THREE.Mesh(new THREE.BoxGeometry(len, 0.14, 0.18), mat);
-      girt.position.set((seg.x1 + seg.x2) / 2, gy, 0);
-      group.add(girt);
-    });
-  }
 
   return group;
 }
