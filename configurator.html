@@ -1216,6 +1216,14 @@ function rebuildWidths() {
   });
 }
 
+function snapLengthToSpacing() {
+  const profile = getProfile();
+  const spacing = cfg.trussSpacing || profile.ribGap || 8;
+  const min = Math.ceil(profile.lenMin / spacing) * spacing;
+  const max = Math.floor(profile.lenMax / spacing) * spacing;
+  cfg.length = Math.max(min, Math.min(max, Math.round(cfg.length / spacing) * spacing));
+}
+
 function rebuildLength() {
   const profile = getProfile();
   const sw = document.getElementById('len-slider-wrap');
@@ -1234,8 +1242,13 @@ function rebuildLength() {
   } else {
     sw.classList.remove('hidden'); fw.classList.add('hidden');
     const sl = document.getElementById('sl-l');
-    sl.min = profile.lenMin; sl.max = profile.lenMax; sl.step = profile.lenStep;
-    cfg.length = Math.round(Math.max(profile.lenMin, Math.min(profile.lenMax, cfg.length)) / profile.lenStep) * profile.lenStep;
+    const spacing = cfg.trussSpacing || profile.ribGap || 8;
+    const min = Math.ceil(profile.lenMin / spacing) * spacing;
+    const max = Math.floor(profile.lenMax / spacing) * spacing;
+    snapLengthToSpacing();
+    sl.min = min;
+    sl.max = max;
+    sl.step = spacing;
     sl.value = cfg.length;
     document.getElementById('val-l').textContent = cfg.length;
   }
@@ -1296,6 +1309,7 @@ document.querySelectorAll('.f-btn').forEach(b => b.addEventListener('click', () 
 document.getElementById('sl-ts').addEventListener('input', e => {
   cfg.trussSpacing = +e.target.value;
   document.getElementById('val-ts').textContent = cfg.trussSpacing;
+  rebuildLength();
   buildBuilding();
 });
 
