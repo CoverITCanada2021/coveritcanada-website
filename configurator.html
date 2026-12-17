@@ -765,59 +765,61 @@ function makeEndWallFraming(W, H, doors, heavy, lift, hasTruss = true, bottomExt
       const doorMatB = new THREE.MeshStandardMaterial({ color:0xa3a6a1, roughness:0.52, metalness:0.15 });
       for (let p = 0; p < panels; p++) {
         const panel = new THREE.Mesh(new THREE.BoxGeometry(d.w - 0.1, panelH - 0.12, 0.1), p % 2 === 0 ? doorMatA : doorMatB);
-        panel.position.set(d.cx, -bottomExtend + (p + 0.5) * panelH, 0.14);
+        panel.position.set(d.cx, -bottomExtend + (p + 0.5) * panelH, -0.25);
         panel.castShadow = true;
         group.add(panel);
       }
       // Rails between panels, mounted proud of the panel face. The camera looks
-      // toward +z here, so anything meant to read as "in front of" the panel (whose
-      // face sits at z=0.09) needs a SMALLER z, not larger — a larger z places it
-      // behind the panel's own thickness, where the opaque panel hides it entirely.
+      // toward +z here, so anything meant to read as "in front of" the panel needs a
+      // SMALLER z, not larger. The panel itself also has to sit clearly in front of
+      // the jamb/header (z spans ±0.15) and the arch truss behind it — the truss's
+      // tubes are centered on z=0 but bulge toward the camera by their own radius
+      // (up to ~0.135 ft for a heavy chord), so anything less forward than that
+      // shows the truss poking through the "closed" door.
       for (let p = 1; p < panels; p++) {
         const rail = new THREE.Mesh(new THREE.BoxGeometry(d.w - 0.12, 0.08, 0.08), frameMat);
-        rail.position.set(d.cx, -bottomExtend + p * panelH, 0.04);
+        rail.position.set(d.cx, -bottomExtend + p * panelH, -0.35);
         group.add(rail);
       }
       // Side tracks (rollers run the full leaf height, just inside the jambs)
       [-1, 1].forEach(s => {
         const track = new THREE.Mesh(new THREE.BoxGeometry(0.07, leafH + 0.3, 0.1), trackMat);
-        track.position.set(d.cx + s * (d.w / 2 - 0.04), -bottomExtend + (leafH + 0.3) / 2, 0.0);
+        track.position.set(d.cx + s * (d.w / 2 - 0.04), -bottomExtend + (leafH + 0.3) / 2, -0.39);
         group.add(track);
       });
       // Pull handle, set at a realistic reach height regardless of leaf height
       const handle = new THREE.Mesh(new THREE.BoxGeometry(d.w * 0.22, 0.07, 0.07),
         new THREE.MeshStandardMaterial({ color:0x45484a, roughness:0.3, metalness:0.9 }));
-      handle.position.set(d.cx, -bottomExtend + Math.min(leafH - 0.3, 4.0), -0.06);
+      handle.position.set(d.cx, -bottomExtend + Math.min(leafH - 0.3, 4.0), -0.45);
       group.add(handle);
 
     } else {
       // Man door — dark steel-toned panel (reads clearly against any fabric colour),
-      // with kick plate, window, threshold and lever handle. The door face sits at
-      // z=0.09; every accessory mounted "on" it needs z < 0.09 (closer to the camera)
-      // or the opaque panel hides it — see the rail/track note above.
+      // with kick plate, window, threshold and lever handle. Same forward offset as
+      // the garage panel above, for the same reason: it has to clear the truss bulge.
       const doorH = leafH - 0.06;
       const dMat = new THREE.MeshStandardMaterial({ color:0x4b5460, roughness:0.5, metalness:0.2 });
       const door = new THREE.Mesh(new THREE.BoxGeometry(d.w - 0.08, doorH, 0.1), dMat);
-      door.position.set(d.cx, -bottomExtend + doorH / 2, 0.14);
+      door.position.set(d.cx, -bottomExtend + doorH / 2, -0.25);
       door.castShadow = true;
       group.add(door);
 
       // Kick plate near the bottom — brushed metal, lighter than the door for contrast
       const kickMat = new THREE.MeshStandardMaterial({ color:0xaab0b4, roughness:0.35, metalness:0.6 });
       const kick = new THREE.Mesh(new THREE.BoxGeometry(d.w - 0.1, 0.85, 0.11), kickMat);
-      kick.position.set(d.cx, -bottomExtend + 0.43, 0.02);
+      kick.position.set(d.cx, -bottomExtend + 0.43, -0.37);
       group.add(kick);
 
       // Threshold strip at grade
       const thresh = new THREE.Mesh(new THREE.BoxGeometry(d.w + 0.1, 0.06, 0.15),
         new THREE.MeshStandardMaterial({ color:0x707070, roughness:0.5, metalness:0.6 }));
-      thresh.position.set(d.cx, -bottomExtend + 0.03, -0.08);
+      thresh.position.set(d.cx, -bottomExtend + 0.03, -0.47);
       group.add(thresh);
 
       // Window — solid (not alpha-blended) so it reads reliably at any zoom level
       const winMat = new THREE.MeshStandardMaterial({ color:0x6fa8c0, roughness:0.15, metalness:0.1 });
       const win = new THREE.Mesh(new THREE.BoxGeometry(d.w * 0.4, d.h * 0.22, 0.06), winMat);
-      win.position.set(d.cx, d.h * 0.72, 0.02);
+      win.position.set(d.cx, d.h * 0.72, -0.37);
       group.add(win);
 
       // Lever handle with backplate, at a fixed practical reach height from grade
@@ -825,12 +827,12 @@ function makeEndWallFraming(W, H, doors, heavy, lift, hasTruss = true, bottomExt
       const backplate = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.02, 12),
         new THREE.MeshStandardMaterial({ color:0xc8ccce, roughness:0.25, metalness:0.95 }));
       backplate.rotation.x = Math.PI / 2;
-      backplate.position.set(d.cx + d.w * 0.28, handleY, -0.02);
+      backplate.position.set(d.cx + d.w * 0.28, handleY, -0.41);
       group.add(backplate);
       const hndl = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 8),
         new THREE.MeshStandardMaterial({ color:0xc8ccce, roughness:0.25, metalness:0.95 }));
       hndl.rotation.x = Math.PI / 2;
-      hndl.position.set(d.cx + d.w * 0.28, handleY, -0.06);
+      hndl.position.set(d.cx + d.w * 0.28, handleY, -0.45);
       group.add(hndl);
     }
   });
