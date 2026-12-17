@@ -174,11 +174,11 @@
   <div class="cfg-sec">
     <div class="cfg-sec-ttl">Truss Spacing</div>
     <div class="slider-top">
-      <span class="slider-lbl">Rib spacing</span>
+      <span class="slider-lbl">Truss spacing</span>
       <span><span class="slider-v" id="val-ts">8</span> <span class="slider-u">ft</span></span>
     </div>
     <input type="range" id="sl-ts" min="7" max="12" step="1" value="8">
-    <div class="p-desc">3D ribs update to the selected spacing. Final spacing is confirmed by engineering for site loads.</div>
+    <div class="p-desc">3D trusses update to the selected spacing. Final spacing is confirmed by engineering for site loads.</div>
   </div>
 
   <!-- SIDEWALL (AR only) -->
@@ -931,52 +931,47 @@ function makeConcreteBlocks(W, L, blockH, blockLen, frontDoors = [], backDoors =
   const capMat = new THREE.MeshStandardMaterial({ color:0x888078, roughness:0.85, metalness:0.0 });
   const jointMat = new THREE.MeshStandardMaterial({ color:0x706860, roughness:0.98, metalness:0.0 });
 
-  // Door exclusion zones on the front/back walls (x-axis ranges to skip)
-  const toExclusions = doors => doors.map(d => ({ min: d.cx - d.w/2 - 0.3, max: d.cx + d.w/2 + 0.3 }));
-  const frontExclusions = toExclusions(frontDoors);
-  const backExclusions  = toExclusions(backDoors);
-
-  function placeBlocks(x1, z1, x2, z2, exclusions = null) {
+  // Tile a run of blocks edge-to-edge with uniform (slightly resized) block length so
+  // the run exactly fills its span — no centering remainder left as a gap at a corner,
+  // and no leftover sliver at a door-adjacent trim. Each door segment and each wall run
+  // is tiled independently, so blocks next to an opening are sized to fit it exactly
+  // rather than being dropped whole whenever they merely overlap it.
+  function tileRun(x1, z1, x2, z2) {
     const dx = x2 - x1, dz = z2 - z1;
-    const wallLen = Math.sqrt(dx * dx + dz * dz);
+    const runLen = Math.sqrt(dx * dx + dz * dz);
+    if (runLen < 0.3) return;
     const angle = Math.atan2(dz, dx);
-    const numBlocks = Math.max(1, Math.floor((wallLen + gap) / (blockLen + gap)));
-    const totalUsed = numBlocks * blockLen + (numBlocks - 1) * gap;
-    const startOffset = (wallLen - totalUsed) / 2;
+    const cosA = Math.cos(angle), sinA = Math.sin(angle);
+    const numBlocks = Math.max(1, Math.round((runLen + gap) / (blockLen + gap)));
+    const len = (runLen - (numBlocks - 1) * gap) / numBlocks;
 
     for (let i = 0; i < numBlocks; i++) {
-      const centerDist = startOffset + i * (blockLen + gap) + blockLen / 2;
-      const cx = x1 + Math.cos(angle) * centerDist;
-      const cz = z1 + Math.sin(angle) * centerDist;
+      const centerDist = i * (len + gap) + len / 2;
+      const cx = x1 + cosA * centerDist;
+      const cz = z1 + sinA * centerDist;
 
-      // Skip blocks that overlap a door opening on this wall.
-      if (exclusions && exclusions.some(ex => cx + blockLen / 2 >= ex.min && cx - blockLen / 2 <= ex.max)) continue;
-
-      // Main block
-      const block = new THREE.Mesh(new THREE.BoxGeometry(blockLen, blockH, blockW), mat);
+      const block = new THREE.Mesh(new THREE.BoxGeometry(len, blockH, blockW), mat);
       block.position.set(cx, blockH / 2, cz);
       block.rotation.y = -angle;
       block.castShadow = block.receiveShadow = true;
       group.add(block);
 
-      // Top chamfer cap
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(blockLen - 0.05, 0.1, blockW - 0.05), capMat);
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(Math.max(len - 0.05, 0.1), 0.1, blockW - 0.05), capMat);
       cap.position.set(cx, blockH + 0.05, cz);
       cap.rotation.y = -angle;
       group.add(cap);
 
       if (blockH >= 2.5) {
-        const seam = new THREE.Mesh(new THREE.BoxGeometry(blockLen - 0.1, 0.035, blockW + 0.04), jointMat);
+        const seam = new THREE.Mesh(new THREE.BoxGeometry(Math.max(len - 0.1, 0.1), 0.035, blockW + 0.04), jointMat);
         seam.position.set(cx, blockH * 0.5, cz);
         seam.rotation.y = -angle;
         group.add(seam);
       }
 
-      // Vertical joint marks between blocks
       if (i > 0) {
-        const jDist = startOffset + i * (blockLen + gap) - gap / 2;
-        const jx = x1 + Math.cos(angle) * jDist;
-        const jz = z1 + Math.sin(angle) * jDist;
+        const jDist = i * (len + gap) - gap / 2;
+        const jx = x1 + cosA * jDist;
+        const jz = z1 + sinA * jDist;
         const joint = new THREE.Mesh(new THREE.BoxGeometry(gap + 0.01, blockH, blockW + 0.05), jointMat);
         joint.position.set(jx, blockH / 2, jz);
         joint.rotation.y = -angle;
@@ -985,13 +980,16 @@ function makeConcreteBlocks(W, L, blockH, blockLen, frontDoors = [], backDoors =
     }
   }
 
-  // Front/back walls run full width. Side walls inset by blockW/2 at each end so
-  // the corner block comes only from the front/back wall — no 3D overlap.
+  // Front/back walls run the full width, split into segments that gap around door
+  // openings; each segment is tiled independently so corners and door trims are
+  // always fully covered. Side walls run the full length, inset by half a block
+  // width at each end so the corner is covered by the front/back wall's corner
+  // block with no 3D overlap.
+  visibleFrontSegments(W, frontDoors, 0.3).forEach(seg => tileRun(seg.x1, 0, seg.x2, 0));
+  visibleFrontSegments(W, backDoors, 0.3).forEach(seg => tileRun(seg.x1, L, seg.x2, L));
   const half = blockW / 2;
-  placeBlocks(-W/2, 0, W/2, 0, frontExclusions);  // Front  (full width, skip under doors)
-  placeBlocks(-W/2, L, W/2, L, backExclusions);   // Back   (full width, skip under doors)
-  placeBlocks(-W/2, half, -W/2, L - half);        // Left   (inset at ends)
-  placeBlocks( W/2, half,  W/2, L - half);        // Right  (inset at ends)
+  tileRun(-W/2, half, -W/2, L - half);
+  tileRun( W/2, half,  W/2, L - half);
 
   return group;
 }
