@@ -22,7 +22,7 @@
     html, body { height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
     body { background: #111; color: #111; display: flex; flex-direction: column; }
 
-    .cfg-nav { height: 52px; background: #111; display: flex; align-items: center; padding: 0 18px; gap: 14px; flex-shrink: 0; border-bottom: 1px solid #222; }
+    .cfg-nav { height: 60px; background: #111; display: flex; align-items: center; padding: 0 18px; gap: 14px; flex-shrink: 0; border-bottom: 1px solid #222; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     .cfg-logo img { height: 30px; display: block; }
     .cfg-sep { width: 1px; height: 22px; background: #2e2e2e; }
@@ -33,7 +33,7 @@
 
     .cfg-layout { flex: 1; display: flex; min-height: 0; }
 
-    .cfg-sidebar { width: 292px; flex-shrink: 0; background: #f7f7f5; overflow-y: auto; border-right: 1px solid #e0e0d8; scrollbar-width: thin; scrollbar-color: #ccc #f0f0ec; }
+    .cfg-sidebar { width: 340px; flex-shrink: 0; background: #f7f7f5; overflow-y: auto; border-right: 1px solid #e0e0d8; scrollbar-width: thin; scrollbar-color: #ccc #f0f0ec; }
     .cfg-sidebar::-webkit-scrollbar { width: 4px; }
     .cfg-sidebar::-webkit-scrollbar-thumb { background: #ccc; border-radius: 2px; }
 
@@ -103,10 +103,12 @@
     .cfg-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #263545; z-index: 10; color: #ccc; font-size: 0.82rem; letter-spacing: 0.08em; }
 
     @media (max-width: 680px) {
+      html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+      .cfg-nav { height: 56px; }
       html, body { height: auto; overflow: auto; }
-      .cfg-layout { flex-direction: column-reverse; }
-      .cfg-sidebar { width: 100%; }
-      .cfg-viewport { height: 60vw; min-height: 240px; }
+      .cfg-layout { flex-direction: column-reverse; width: 100%; }
+      .cfg-sidebar { width: 100%; max-width: 100%; }
+      .cfg-viewport { height: 58vw; min-height: 230px; width: 100%; }
       .foundation-badge { display: none; }
     }
   </style>
@@ -229,44 +231,44 @@
     </div>
   </div>
 
-  <!-- DOORS -->
+  <!-- END WALLS -->
   <div class="cfg-sec">
-    <div class="cfg-sec-ttl">End Wall Doors</div>
+    <div class="cfg-sec-ttl">End Walls</div>
+    <div class="door-grid">
+      <div><div class="door-col-lbl">Front Wall</div><div class="btn-row"><button class="d-btn active" data-wall="front" data-wall-value="1">Wall On</button><button class="d-btn" data-wall="front" data-wall-value="0">Wall Off</button></div></div>
+      <div><div class="door-col-lbl">Back Wall</div><div class="btn-row"><button class="d-btn active" data-wall="back" data-wall-value="1">Wall On</button><button class="d-btn" data-wall="back" data-wall-value="0">Wall Off</button></div></div>
+    </div>
+  </div>
+
+  <div class="cfg-sec">
+    <div class="cfg-sec-ttl">Garage Doors</div>
     <div class="door-grid">
       <div>
-        <div class="door-col-lbl">Garage Doors</div>
-        <div class="btn-row" id="garage-door-btns">
-          <button class="d-btn"        data-gd="0">0</button>
-          <button class="d-btn active" data-gd="1">1</button>
-          <button class="d-btn"        data-gd="2">2</button>
-          <button class="d-btn"        data-gd="3">3</button>
-        </div>
+        <div class="door-col-lbl">Front Wall</div>
+        <div class="btn-row"><button class="d-btn" data-fg="0">0</button><button class="d-btn active" data-fg="1">1</button><button class="d-btn" data-fg="2">2</button><button class="d-btn" data-fg="3">3</button></div>
+        <div class="slider-top" style="margin-top:8px"><span class="slider-lbl">Width</span><span><span class="slider-v" id="val-fgw">12</span> <span class="slider-u">ft</span></span></div>
+        <input type="range" id="sl-fgw" min="8" max="24" step="1" value="12">
+        <div class="slider-top" style="margin-top:8px"><span class="slider-lbl">Height</span><span><span class="slider-v" id="val-fgh">10</span> <span class="slider-u">ft</span></span></div>
+        <input type="range" id="sl-fgh" min="8" max="18" step="1" value="10">
       </div>
       <div>
-        <div class="door-col-lbl">Man Doors</div>
-        <div class="btn-row" id="man-door-btns">
-          <button class="d-btn"        data-md="0">0</button>
-          <button class="d-btn active" data-md="1">1</button>
-          <button class="d-btn"        data-md="2">2</button>
-        </div>
+        <div class="door-col-lbl">Back Wall</div>
+        <div class="btn-row"><button class="d-btn active" data-bg="0">0</button><button class="d-btn" data-bg="1">1</button><button class="d-btn" data-bg="2">2</button><button class="d-btn" data-bg="3">3</button></div>
+        <div class="slider-top" style="margin-top:8px"><span class="slider-lbl">Width</span><span><span class="slider-v" id="val-bgw">12</span> <span class="slider-u">ft</span></span></div>
+        <input type="range" id="sl-bgw" min="8" max="24" step="1" value="12">
+        <div class="slider-top" style="margin-top:8px"><span class="slider-lbl">Height</span><span><span class="slider-v" id="val-bgh">10</span> <span class="slider-u">ft</span></span></div>
+        <input type="range" id="sl-bgh" min="8" max="18" step="1" value="10">
       </div>
     </div>
   </div>
 
-    <div style="margin-top:8px">
-      <div class="slider-top">
-        <span class="slider-lbl">Garage width</span>
-        <span><span class="slider-v" id="val-gw">12</span> <span class="slider-u">ft</span></span>
-      </div>
-      <input type="range" id="sl-gw" min="8" max="24" step="1" value="12">
-      <div class="slider-top" style="margin-top:8px">
-        <span class="slider-lbl">Garage height</span>
-        <span><span class="slider-v" id="val-gh">10</span> <span class="slider-u">ft</span></span>
-      </div>
-      <input type="range" id="sl-gh" min="8" max="18" step="1" value="10">
+  <div class="cfg-sec">
+    <div class="cfg-sec-ttl">Man Doors</div>
+    <div class="door-grid">
+      <div><div class="door-col-lbl">Front Wall</div><div class="btn-row"><button class="d-btn" data-fm="0">0</button><button class="d-btn active" data-fm="1">1</button><button class="d-btn" data-fm="2">2</button></div></div>
+      <div><div class="door-col-lbl">Back Wall</div><div class="btn-row"><button class="d-btn active" data-bm="0">0</button><button class="d-btn" data-bm="1">1</button><button class="d-btn" data-bm="2">2</button></div></div>
     </div>
   </div>
-
   <!-- SPECS -->
   <div class="cfg-sec">
     <div class="cfg-sec-ttl">Your Building</div>
@@ -356,8 +358,14 @@ const COLOR_NAMES = {'#f0f0ec':'White','#c2c2ba':'Light Grey','#3c5a3d':'Forest 
 // ─── STATE ────────────────────────────────────────────────────────────────────
 const cfg = {
   series:'DB', profile:'XP', width:60, length:100,
-  color:'#f0f0ec', garageDoors:1, manDoors:1,
-  foundation:'anchor', foundHeight:2, sidewall:13, blockLen:10, trussSpacing:8, garageWidth:12, garageHeight:10
+  color:'#f0f0ec',
+  frontWall:true, backWall:true,
+  frontGarage:1, backGarage:0,
+  frontMan:1, backMan:0,
+  frontGarageWidth:12, frontGarageHeight:10,
+  backGarageWidth:12, backGarageHeight:10,
+  foundation:'anchor', foundHeight:2, sidewall:13, blockLen:10,
+  trussSpacing:8
 };
 
 const getSeries  = () => SERIES[cfg.series];
@@ -376,35 +384,36 @@ function foundLift() {
 }
 
 // ─── DOOR LAYOUT ─────────────────────────────────────────────────────────────
-function getDoorLayout() {
+function getDoorLayout(side) {
   const H = peakH(), W = cfg.width;
-  const gW = Math.min(cfg.garageWidth || 14, W * 0.24);
-  const gH = Math.min(cfg.garageHeight || 14, H * 0.58);
+  const isFront = side === 'front';
+  const wallEnabled = isFront ? cfg.frontWall : cfg.backWall;
+  if (!wallEnabled) return [];
+
+  const nG = isFront ? cfg.frontGarage : cfg.backGarage;
+  const nM = isFront ? cfg.frontMan : cfg.backMan;
+  const gW = Math.min(isFront ? cfg.frontGarageWidth : cfg.backGarageWidth, W * 0.24);
+  const gH = Math.min(isFront ? cfg.frontGarageHeight : cfg.backGarageHeight, H * 0.58);
   const mW = 3.5, mH = 8.0;
   const gap = 1.8;
-  const nG = cfg.garageDoors, nM = cfg.manDoors;
   const doors = [];
 
   if (nG > 0) {
     const totalGW = nG * gW + (nG - 1) * gap;
-    const startG  = -totalGW / 2;
+    const startG = -totalGW / 2;
     for (let i = 0; i < nG; i++) {
-      const cx = startG + i * (gW + gap) + gW / 2;
-      doors.push({ type:'garage', cx, w:gW, h:gH });
+      doors.push({ type:'garage', cx:startG + i * (gW + gap) + gW / 2, w:gW, h:gH });
     }
-    // Man doors to the right of the rightmost garage door
     const rightEdge = startG + nG * gW + (nG - 1) * gap;
     for (let j = 0; j < nM; j++) {
       const cx = rightEdge + gap + mW / 2 + j * (mW + 0.6);
       if (cx + mW / 2 + 0.4 <= W / 2) doors.push({ type:'man', cx, w:mW, h:mH });
     }
   } else {
-    // No garage doors — man doors centred
     const totalMW = nM * mW + (nM - 1) * 1.0;
-    const startM  = -totalMW / 2;
+    const startM = -totalMW / 2;
     for (let j = 0; j < nM; j++) {
-      const cx = startM + j * (mW + 1.0) + mW / 2;
-      doors.push({ type:'man', cx, w:mW, h:mH });
+      doors.push({ type:'man', cx:startM + j * (mW + 1.0) + mW / 2, w:mW, h:mH });
     }
   }
   return doors;
@@ -986,7 +995,9 @@ function buildBuilding() {
   const ser = getSeries(), pro = getProfile();
   const heavy = ser.ribWeight === 'heavy';
   const lift  = foundLift();
-  const doors = getDoorLayout();
+  const frontDoors = getDoorLayout('front');
+  const backDoors = getDoorLayout('back');
+  const doors = frontDoors;
   const col = new THREE.Color(cfg.color);
 
   mats.fabric  = new THREE.MeshStandardMaterial({ color:col.clone(), roughness:0.68, metalness:0.0, side:THREE.DoubleSide });
@@ -1018,24 +1029,27 @@ function buildBuilding() {
     structure.add(shell);
 
     // End wall fabric + framing — FRONT
-    const ew1 = new THREE.Mesh(makeEndWallShape(W, H, doors), mats.wall);
-    ew1.castShadow = true;
-    structure.add(ew1);
-    // bottomExtend only for foundations that elevate the structure above grade
-    const doorExtend = (cfg.foundation === 'grade_beam' || cfg.foundation === 'wall' || cfg.foundation === 'concrete_blocks') ? lift : 0;
-    const fr1 = makeEndWallFraming(W, H, doors, heavy, lift, true, doorExtend);
-    structure.add(fr1);
+    if (cfg.frontWall) {
+      const ew1 = new THREE.Mesh(makeEndWallShape(W, H, frontDoors), mats.wall);
+      ew1.castShadow = true;
+      structure.add(ew1);
+      const doorExtend = (cfg.foundation === 'grade_beam' || cfg.foundation === 'wall' || cfg.foundation === 'concrete_blocks') ? lift : 0;
+      const fr1 = makeEndWallFraming(W, H, frontDoors, heavy, lift, true, doorExtend);
+      structure.add(fr1);
+    }
 
-    // END wall fabric + framing — BACK
-    const ew2 = new THREE.Mesh(makeEndWallShape(W, H, []), mats.wall); // back wall: no doors
-    ew2.position.z = L; ew2.rotation.y = Math.PI; ew2.castShadow = true;
-    structure.add(ew2);
-    const fr2 = makeEndWallFraming(W, H, [], heavy, lift, true, 0);
-    fr2.position.z = L; fr2.rotation.y = Math.PI;
-    structure.add(fr2);
+    // End wall fabric + framing — BACK
+    if (cfg.backWall) {
+      const ew2 = new THREE.Mesh(makeEndWallShape(W, H, backDoors), mats.wall);
+      ew2.position.z = L; ew2.rotation.y = Math.PI; ew2.castShadow = true;
+      structure.add(ew2);
+      const fr2 = makeEndWallFraming(W, H, backDoors, heavy, lift, true, 0);
+      fr2.position.z = L; fr2.rotation.y = Math.PI;
+      structure.add(fr2);
+    }
 
     // Back-wall atmospheric shutter
-    if (cfg.garageDoors > 0) {
+    if (cfg.backWall && cfg.frontGarage > 0 && cfg.backGarage === 0) {
       const shutterMat = new THREE.MeshStandardMaterial({ color:0xb9c6cc, roughness:0.55, metalness:0.15 });
       const shutter = new THREE.Mesh(new THREE.BoxGeometry(5.5, 4.5, 0.12), shutterMat);
       shutter.position.set(0, 2.25, L + 0.15);
@@ -1048,8 +1062,9 @@ function buildBuilding() {
     for (let z = 100; z < L - 20; z += 100) {
       for (const side of [-1, 1]) {
         const door = new THREE.Mesh(new THREE.BoxGeometry(0.12, 7.5, 3.5), sideDoorMat);
-        door.position.set(side * (W / 2 + 0.02), 3.75, z);
+        door.position.set(side * ( W / 2 + 0.02), 3.75, z);
         door.castShadow = true;
+
         structure.add(door);
       }
     }
@@ -1068,17 +1083,19 @@ function buildBuilding() {
     structure.add(makeGableShell(W, L, H, sw));
 
     // Front end wall
-    const ew1 = new THREE.Mesh(makeGableEndWallFabric(W, H, sw, doors), mats.wall);
-    ew1.castShadow = true; structure.add(ew1);
+    if (cfg.frontWall) {
+      const ew1 = new THREE.Mesh(makeGableEndWallFabric(W, H, sw, frontDoors), mats.wall);
+      ew1.castShadow = true; structure.add(ew1);
+      const arDoorExtend = (cfg.foundation === 'grade_beam' || cfg.foundation === 'wall' || cfg.foundation === 'concrete_blocks') ? lift : 0;
+      const df = makeEndWallFraming(W, H, frontDoors, heavy, lift, false, arDoorExtend);
+      structure.add(df);
+    }
 
-    // Back end wall (no doors)
-    const ew2 = new THREE.Mesh(makeGableEndWallFabric(W, H, sw, []), mats.wall);
-    ew2.position.z = L; ew2.rotation.y = Math.PI; structure.add(ew2);
-
-    // Door framing on front wall (no arch truss — portal frames already handle structure)
-    const arDoorExtend = (cfg.foundation === 'grade_beam' || cfg.foundation === 'wall' || cfg.foundation === 'concrete_blocks') ? lift : 0;
-    const df = makeEndWallFraming(W, H, doors, heavy, lift, false, arDoorExtend);
-    structure.add(df);
+    // Back end wall
+    if (cfg.backWall) {
+      const ew2 = new THREE.Mesh(makeGableEndWallFabric(W, H, sw, backDoors), mats.wall);
+      ew2.position.z = L; ew2.rotation.y = Math.PI; structure.add(ew2);
+    }
 
     // Portal frames along length
     const step = cfg.trussSpacing || pro.ribGap;
@@ -1120,7 +1137,7 @@ function buildBuilding() {
 // ─── CAMERA ───────────────────────────────────────────────────────────────────
 function fitCamera() {
   const W = cfg.width, L = cfg.length, H = peakH(), lift = foundLift();
-  const dist = Math.max(W * 1.35, L * 0.72, 90);
+  const dist = Math.max(W * 1.08, L * 0.58, 64);
   camera.position.set(W * 0.92, Math.max((H + lift) * 0.95, 30), -dist);
   controls.target.set(0, Math.max((H + lift) * 0.32, 8), L * 0.36);
   controls.update();
@@ -1158,7 +1175,7 @@ function updateUI() {
   document.getElementById('found-note').textContent = note;
   document.getElementById('foundation-badge').innerHTML = `<strong>${found.label}</strong><span>${note}</span>`;
 
-  const p = new URLSearchParams({ series:getSeries().badge, profile:getProfile().label, width:W, length:L, height:(H+lift).toFixed(1), colour:COLOR_NAMES[cfg.color]||cfg.color, foundation:found.label, garageDoors:cfg.garageDoors, manDoors:cfg.manDoors, trussSpacing:cfg.trussSpacing, garageWidth:cfg.garageWidth, garageHeight:cfg.garageHeight });
+  const p = new URLSearchParams({ series:getSeries().badge, profile:getProfile().label, width:W, length:L, height:(H+lift).toFixed(1), colour:COLOR_NAMES[cfg.color]||cfg.color, foundation:found.label, frontWall:cfg.frontWall, backWall:cfg.backWall, frontGarage:cfg.frontGarage, backGarage:cfg.backGarage, frontMan:cfg.frontMan, backMan:cfg.backMan, frontGarageWidth:cfg.frontGarageWidth, frontGarageHeight:cfg.frontGarageHeight, backGarageWidth:cfg.backGarageWidth, backGarageHeight:cfg.backGarageHeight, trussSpacing:cfg.trussSpacing });
   document.getElementById('quote-link').href = `contact.html?${p}`;
 }
 
@@ -1335,18 +1352,6 @@ document.getElementById('sl-ts').addEventListener('input', e => {
   buildBuilding();
 });
 
-// Garage size sliders
-document.getElementById('sl-gw').addEventListener('input', e => {
-  cfg.garageWidth = +e.target.value;
-  document.getElementById('val-gw').textContent = cfg.garageWidth;
-  buildBuilding();
-});
-document.getElementById('sl-gh').addEventListener('input', e => {
-  cfg.garageHeight = +e.target.value;
-  document.getElementById('val-gh').textContent = cfg.garageHeight;
-  buildBuilding();
-});
-
 // Foundation height slider
 document.getElementById('sl-fh').addEventListener('input', e => {
   cfg.foundHeight = +e.target.value;
@@ -1373,22 +1378,50 @@ document.querySelectorAll('.swatch').forEach(s => s.addEventListener('click', ()
   updateUI();
 }));
 
-// Garage doors
-document.querySelectorAll('[data-gd]').forEach(b => b.addEventListener('click', () => {
-  cfg.garageDoors = +b.dataset.gd;
-  document.querySelectorAll('[data-gd]').forEach(x => x.classList.remove('active'));
+// Wall toggles
+document.querySelectorAll('[data-wall]').forEach(b => b.addEventListener('click', () => {
+  const side = b.dataset.wall;
+  const enabled = b.dataset.wallValue === '1';
+  cfg[side === 'front' ? 'frontWall' : 'backWall'] = enabled;
+  b.parentElement.querySelectorAll('[data-wall]').forEach(x => x.classList.remove('active'));
   b.classList.add('active');
   buildBuilding();
 }));
 
-// Man doors
-document.querySelectorAll('[data-md]').forEach(b => b.addEventListener('click', () => {
-  cfg.manDoors = +b.dataset.md;
-  document.querySelectorAll('[data-md]').forEach(x => x.classList.remove('active'));
-  b.classList.add('active');
-  buildBuilding();
+// Front garage doors
+document.querySelectorAll('[data-fg]').forEach(b => b.addEventListener('click', () => {
+  cfg.frontGarage = +b.dataset.fg;
+  document.querySelectorAll('[data-fg]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); buildBuilding();
 }));
 
+// Back garage doors
+document.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', () => {
+  cfg.backGarage = +b.dataset.bg;
+  document.querySelectorAll('[data-bg]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); buildBuilding();
+}));
+
+// Front and back man doors
+document.querySelectorAll('[data-fm]').forEach(b => b.addEventListener('click', () => {
+  cfg.frontMan = +b.dataset.fm;
+  document.querySelectorAll('[data-fm]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); buildBuilding();
+}));
+document.querySelectorAll('[data-bm]').forEach(b => b.addEventListener('click', () => {
+  cfg.backMan = +b.dataset.bm;
+  document.querySelectorAll('[data-bm]').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); buildBuilding();
+}));
+
+// Independent garage sizes
+[['sl-fgw','val-fgw','frontGarageWidth'],['sl-fgh','val-fgh','frontGarageHeight'],['sl-bgw','val-bgw','backGarageWidth'],['sl-bgh','val-bgh','backGarageHeight']].forEach(([sliderId,valueId,stateKey]) => {
+  document.getElementById(sliderId).addEventListener('input', e => {
+    cfg[stateKey] = +e.target.value;
+    document.getElementById(valueId).textContent = cfg[stateKey];
+    buildBuilding();
+  });
+});
 // Reset camera
 document.getElementById('reset-cam').addEventListener('click', fitCamera);
 
