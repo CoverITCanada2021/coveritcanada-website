@@ -167,6 +167,17 @@
     </div>
   </div>
 
+  <!-- TRUSS SPACING -->
+  <div class="cfg-sec">
+    <div class="cfg-sec-ttl">Truss Spacing</div>
+    <div class="slider-top">
+      <span class="slider-lbl">Rib spacing</span>
+      <span><span class="slider-v" id="val-ts">8</span> <span class="slider-u">ft</span></span>
+    </div>
+    <input type="range" id="sl-ts" min="7" max="12" step="1" value="8">
+    <div class="p-desc">3D ribs update to the selected spacing. Final spacing is confirmed by engineering for site loads.</div>
+  </div>
+
   <!-- SIDEWALL (AR only) -->
   <div class="cfg-sec hidden" id="sec-sidewall">
     <div class="cfg-sec-ttl">Sidewall Height</div>
@@ -242,6 +253,20 @@
     </div>
   </div>
 
+    <div style="margin-top:8px">
+      <div class="slider-top">
+        <span class="slider-lbl">Garage width</span>
+        <span><span class="slider-v" id="val-gw">12</span> <span class="slider-u">ft</span></span>
+      </div>
+      <input type="range" id="sl-gw" min="8" max="24" step="1" value="12">
+      <div class="slider-top" style="margin-top:8px">
+        <span class="slider-lbl">Garage height</span>
+        <span><span class="slider-v" id="val-gh">10</span> <span class="slider-u">ft</span></span>
+      </div>
+      <input type="range" id="sl-gh" min="8" max="18" step="1" value="10">
+    </div>
+  </div>
+
   <!-- SPECS -->
   <div class="cfg-sec">
     <div class="cfg-sec-ttl">Your Building</div>
@@ -280,17 +305,17 @@ const SERIES = {
     label:'DB Series', badge:'DB', shape:'arch', ribWeight:'heavy', defaultProfile:'XP',
     profiles:{
       HP:{
-        label:'HP', ribGap:8, fixedLengths:null, lenMin:24, lenMax:400, lenStep:8,
+        label:'HP', ribGap:8, fixedLengths:null, lenMin:40, lenMax:400, lenStep:8,
         desc:'24" double arch. Heights optimised for agricultural & general storage. Good eave clearance.',
         sizes:{50:{D:22.75,B4:9.83},60:{D:24.25,B4:9.25},70:{D:25.92,B4:9.25},80:{D:27.50,B4:9.25},90:{D:29.17,B4:9.25}}
       },
       XP:{
-        label:'XP', ribGap:8, fixedLengths:null, lenMin:24, lenMax:400, lenStep:8,
+        label:'XP', ribGap:8, fixedLengths:null, lenMin:40, lenMax:400, lenStep:8,
         desc:'24"/30" double arch. High interior clearance — mining, equipment, heavy vehicles, municipal.',
         sizes:{33:{D:23.08,B4:16.33},40:{D:24.08,B4:16.33},50:{D:27.75,B4:15.25},60:{D:29.25,B4:14.67},70:{D:30.92,B4:14.67},80:{D:32.50,B4:15.25},90:{D:34.17,B4:14.67},100:{D:38.50,B4:14.67}}
       },
       XXP:{
-        label:'XXP', ribGap:8, fixedLengths:null, lenMin:24, lenMax:400, lenStep:8,
+        label:'XXP', ribGap:8, fixedLengths:null, lenMin:40, lenMax:400, lenStep:8,
         desc:'30" double arch. Extra-high profile. Large equipment, arena-style clearance.',
         sizes:{60:{D:35.25,B4:20.25},70:{D:36.92,B4:20.25},80:{D:38.50,B4:20.25},90:{D:40.17,B4:20.25}}
       }
@@ -332,7 +357,7 @@ const COLOR_NAMES = {'#f0f0ec':'White','#c2c2ba':'Light Grey','#3c5a3d':'Forest 
 const cfg = {
   series:'DB', profile:'XP', width:60, length:100,
   color:'#f0f0ec', garageDoors:1, manDoors:1,
-  foundation:'anchor', foundHeight:2, sidewall:13, blockLen:10
+  foundation:'anchor', foundHeight:2, sidewall:13, blockLen:10, trussSpacing:8, garageWidth:12, garageHeight:10
 };
 
 const getSeries  = () => SERIES[cfg.series];
@@ -353,8 +378,8 @@ function foundLift() {
 // ─── DOOR LAYOUT ─────────────────────────────────────────────────────────────
 function getDoorLayout() {
   const H = peakH(), W = cfg.width;
-  const gW = Math.min(14, W * 0.19);
-  const gH = Math.min(14, H * 0.58);
+  const gW = Math.min(cfg.garageWidth || 14, W * 0.24);
+  const gH = Math.min(cfg.garageHeight || 14, H * 0.58);
   const mW = 3.5, mH = 8.0;
   const gap = 1.8;
   const nG = cfg.garageDoors, nM = cfg.manDoors;
@@ -1010,7 +1035,7 @@ function buildBuilding() {
     structure.add(fr2);
 
     // Structural trusses along building length (every ribGap ft)
-    const step = pro.ribGap;
+    const step = cfg.trussSpacing || pro.ribGap;
     for (let z = step; z < L - 0.5; z += step) {
       const t = makeArchTruss(W, H, heavy);
       t.position.z = z;
@@ -1036,7 +1061,7 @@ function buildBuilding() {
     structure.add(df);
 
     // Portal frames along length
-    const step = pro.ribGap;
+    const step = cfg.trussSpacing || pro.ribGap;
     for (let z = 0; z <= L + 0.01; z += step) {
       const f = makeGablePortalFrame(W, H, sw);
       f.position.z = Math.min(z, L);
@@ -1113,7 +1138,7 @@ function updateUI() {
   document.getElementById('found-note').textContent = note;
   document.getElementById('foundation-badge').innerHTML = `<strong>${found.label}</strong><span>${note}</span>`;
 
-  const p = new URLSearchParams({ series:getSeries().badge, profile:getProfile().label, width:W, length:L, height:(H+lift).toFixed(1), colour:COLOR_NAMES[cfg.color]||cfg.color, foundation:found.label, garageDoors:cfg.garageDoors, manDoors:cfg.manDoors });
+  const p = new URLSearchParams({ series:getSeries().badge, profile:getProfile().label, width:W, length:L, height:(H+lift).toFixed(1), colour:COLOR_NAMES[cfg.color]||cfg.color, foundation:found.label, garageDoors:cfg.garageDoors, manDoors:cfg.manDoors, trussSpacing:cfg.trussSpacing, garageWidth:cfg.garageWidth, garageHeight:cfg.garageHeight });
   document.getElementById('quote-link').href = `contact.html?${p}`;
 }
 
@@ -1246,6 +1271,25 @@ document.querySelectorAll('.f-btn').forEach(b => b.addEventListener('click', () 
   }
   buildBuilding();
 }));
+
+// Truss spacing slider
+document.getElementById('sl-ts').addEventListener('input', e => {
+  cfg.trussSpacing = +e.target.value;
+  document.getElementById('val-ts').textContent = cfg.trussSpacing;
+  buildBuilding();
+});
+
+// Garage size sliders
+document.getElementById('sl-gw').addEventListener('input', e => {
+  cfg.garageWidth = +e.target.value;
+  document.getElementById('val-gw').textContent = cfg.garageWidth;
+  buildBuilding();
+});
+document.getElementById('sl-gh').addEventListener('input', e => {
+  cfg.garageHeight = +e.target.value;
+  document.getElementById('val-gh').textContent = cfg.garageHeight;
+  buildBuilding();
+});
 
 // Foundation height slider
 document.getElementById('sl-fh').addEventListener('input', e => {
