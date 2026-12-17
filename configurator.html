@@ -445,9 +445,17 @@ function getDoorLayout(side) {
       doors.push({ type:'garage', cx:startG + i * (gW + gap) + gW / 2, w:gW, h:gH });
     }
     const rightEdge = startG + nG * gW + (nG - 1) * gap;
+    const leftEdge = startG;
+    // Alternate man doors across both sides of the garage door group — the first
+    // goes to the right, the second to the left, instead of bunching both on the
+    // same side — then further out on whichever side still has room.
     for (let j = 0; j < nM; j++) {
-      const cx = rightEdge + gap + mW / 2 + j * (mW + 0.6);
-      if (cx + mW / 2 + 0.4 <= W / 2) doors.push({ type:'man', cx, w:mW, h:mH });
+      const onRight = j % 2 === 0;
+      const slot = Math.floor(j / 2);
+      const cx = onRight
+        ? rightEdge + gap + mW / 2 + slot * (mW + 0.6)
+        : leftEdge - gap - mW / 2 - slot * (mW + 0.6);
+      if (Math.abs(cx) + mW / 2 + 0.4 <= W / 2) doors.push({ type:'man', cx, w:mW, h:mH });
     }
   } else {
     const totalMW = nM * mW + (nM - 1) * 1.0;
@@ -1174,11 +1182,20 @@ function buildBuilding() {
       structure.add(fr2);
     }
 
-    // Back-wall atmospheric shutter
+    // Back-wall atmospheric vent — a front garage door needs an exhaust path, and if
+    // the back wall doesn't have its own garage door to supply one, it gets a gable
+    // vent instead. Placed near the top of the dome (that's where hot-air exhaust
+    // venting actually goes), sized to clear the roofline at any building width.
     if (cfg.backWall && cfg.frontGarage > 0 && cfg.backGarage === 0) {
       const shutterMat = new THREE.MeshStandardMaterial({ color:0xb9c6cc, roughness:0.55, metalness:0.15 });
-      const shutter = new THREE.Mesh(new THREE.BoxGeometry(5.5, 4.5, 0.12), shutterMat);
-      shutter.position.set(0, 2.25, L + 0.15);
+      // Constrain the vent's TOP edge (not its center) to clear the roofline — the
+      // dome keeps narrowing above the center too, so centering the box on a "safe"
+      // height alone still let its top corners poke through the fabric.
+      const ventW = 5.5, ventH = 4.5;
+      const ventTopMax = maxDoorHeightForWidth(ventW, 1.0, 1);
+      const ventY = Math.max(ventH / 2 + 1, ventTopMax - ventH / 2 - 1.5);
+      const shutter = new THREE.Mesh(new THREE.BoxGeometry(ventW, ventH, 0.12), shutterMat);
+      shutter.position.set(0, ventY, L + 0.15);
       shutter.castShadow = true;
       structure.add(shutter);
     }
