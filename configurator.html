@@ -88,7 +88,7 @@
     .cfg-cta { padding: 13px; }
     .quote-btn { display: block; width: 100%; padding: 12px; background: #111; color: #fff; text-decoration: none; text-align: center; border-radius: 8px; font-size: 0.87rem; font-weight: 700; letter-spacing: 0.03em; transition: background .12s; }
     .quote-btn:hover { background: #2a2a2a; }
-    .quote-note { font-size: 0.67rem, color: #bbb; text-align: center; margin-top: 7px; }
+    .quote-note { font-size: 0.67rem; color: #bbb; text-align: center; margin-top: 7px; }
 
     .cfg-viewport { flex: 1; position: relative; min-width: 0; overflow: hidden; }
     #three-canvas { display: block; }
@@ -135,9 +135,9 @@
   <div class="cfg-sec">
     <div class="cfg-sec-ttl">Series</div>
     <div class="series-grid">
-      <button class="s-btn active" data-series="DB"><span class="sn">DB Series</span><span class="sd">Modular double-arch</span></button>
-      <button class="s-btn" data-series="S100"><span class="sn">Series 100</span><span class="sd">Heavy duty clearspan</span></button>
-      <button class="s-btn" data-series="AR"><span class="sn">AR Series</span><span class="sd">Gable · Permanent</span></button>
+      <button class="s-btn active" data-series="DB" aria-pressed="true"><span class="sn">DB Series</span><span class="sd">Modular double-arch</span></button>
+      <button class="s-btn" data-series="S100" aria-pressed="false"><span class="sn">Series 100</span><span class="sd">Heavy duty clearspan</span></button>
+      <button class="s-btn" data-series="AR" aria-pressed="false"><span class="sn">AR Series</span><span class="sd">Gable · Permanent</span></button>
     </div>
   </div>
 
@@ -195,11 +195,11 @@
   <div class="cfg-sec">
     <div class="cfg-sec-ttl">Foundation Type</div>
     <div class="btn-row" style="margin-bottom:8px">
-      <button class="f-btn active" data-found="anchor">Ground<br>Anchors</button>
-      <button class="f-btn" data-found="grade_beam">Grade<br>Beam</button>
-      <button class="f-btn" data-found="wall">Perimeter<br>Wall</button>
-      <button class="f-btn" data-found="slab">Slab<br>on Grade</button>
-      <button class="f-btn" data-found="concrete_blocks">Concrete<br>Blocks</button>
+      <button class="f-btn active" data-found="anchor" aria-pressed="true">Ground<br>Anchors</button>
+      <button class="f-btn" data-found="grade_beam" aria-pressed="false">Grade<br>Beam</button>
+      <button class="f-btn" data-found="wall" aria-pressed="false">Perimeter<br>Wall</button>
+      <button class="f-btn" data-found="slab" aria-pressed="false">Slab<br>on Grade</button>
+      <button class="f-btn" data-found="concrete_blocks" aria-pressed="false">Concrete<br>Blocks</button>
     </div>
     <div id="found-height-wrap" class="hidden">
       <div class="slider-top">
@@ -236,8 +236,8 @@
   <div class="cfg-sec">
     <div class="cfg-sec-ttl">End Walls</div>
     <div class="door-grid">
-      <div><div class="door-col-lbl">Front Wall</div><div class="btn-row"><button class="d-btn active" data-wall="front" data-wall-value="1">Wall On</button><button class="d-btn" data-wall="front" data-wall-value="0">Wall Off</button></div></div>
-      <div><div class="door-col-lbl">Back Wall</div><div class="btn-row"><button class="d-btn active" data-wall="back" data-wall-value="1">Wall On</button><button class="d-btn" data-wall="back" data-wall-value="0">Wall Off</button></div></div>
+      <div><div class="door-col-lbl">Front Wall</div><div class="btn-row"><button class="d-btn active" data-wall="front" data-wall-value="1" aria-pressed="true">Wall On</button><button class="d-btn" data-wall="front" data-wall-value="0" aria-pressed="false">Wall Off</button></div></div>
+      <div><div class="door-col-lbl">Back Wall</div><div class="btn-row"><button class="d-btn active" data-wall="back" data-wall-value="1" aria-pressed="true">Wall On</button><button class="d-btn" data-wall="back" data-wall-value="0" aria-pressed="false">Wall Off</button></div></div>
     </div>
   </div>
 
@@ -246,7 +246,7 @@
     <div class="door-grid">
       <div>
         <div class="door-col-lbl">Front Wall</div>
-        <div class="btn-row"><button class="d-btn" data-fg="0">0</button><button class="d-btn active" data-fg="1">1</button><button class="d-btn" data-fg="2">2</button><button class="d-btn" data-fg="3">3</button></div>
+        <div class="btn-row"><button class="d-btn" data-fg="0" aria-pressed="false">0</button><button class="d-btn active" data-fg="1" aria-pressed="true">1</button><button class="d-btn" data-fg="2" aria-pressed="false">2</button><button class="d-btn" data-fg="3" aria-pressed="false">3</button></div>
         <div class="slider-top" style="margin-top:8px"><span class="slider-lbl">Width</span><span><span class="slider-v" id="val-fgw">12</span> <span class="slider-u">ft</span></span></div>
         <input type="range" id="sl-fgw" min="8" max="24" step="1" value="12">
         <div class="slider-top" style="margin-top:8px"><span class="slider-lbl">Height</span><span><span class="slider-v" id="val-fgh">10</span> <span class="slider-u">ft</span></span></div>
@@ -254,7 +254,7 @@
       </div>
       <div>
         <div class="door-col-lbl">Back Wall</div>
-        <div class="btn-row"><button class="d-btn active" data-bg="0">0</button><button class="d-btn" data-bg="1">1</button><button class="d-btn" data-bg="2">2</button><button class="d-btn" data-bg="3">3</button></div>
+        <div class="btn-row"><button class="d-btn active" data-bg="0" aria-pressed="true">0</button><button class="d-btn" data-bg="1" aria-pressed="false">1</button><button class="d-btn" data-bg="2" aria-pressed="false">2</button><button class="d-btn" data-bg="3" aria-pressed="false">3</button></div>
         <div class="slider-top" style="margin-top:8px"><span class="slider-lbl">Width</span><span><span class="slider-v" id="val-bgw">12</span> <span class="slider-u">ft</span></span></div>
         <input type="range" id="sl-bgw" min="8" max="24" step="1" value="12">
         <div class="slider-top" style="margin-top:8px"><span class="slider-lbl">Height</span><span><span class="slider-v" id="val-bgh">10</span> <span class="slider-u">ft</span></span></div>
@@ -266,8 +266,8 @@
   <div class="cfg-sec">
     <div class="cfg-sec-ttl">Man Doors</div>
     <div class="door-grid">
-      <div><div class="door-col-lbl">Front Wall</div><div class="btn-row"><button class="d-btn" data-fm="0">0</button><button class="d-btn active" data-fm="1">1</button><button class="d-btn" data-fm="2">2</button></div></div>
-      <div><div class="door-col-lbl">Back Wall</div><div class="btn-row"><button class="d-btn active" data-bm="0">0</button><button class="d-btn" data-bm="1">1</button><button class="d-btn" data-bm="2">2</button></div></div>
+      <div><div class="door-col-lbl">Front Wall</div><div class="btn-row"><button class="d-btn" data-fm="0" aria-pressed="false">0</button><button class="d-btn active" data-fm="1" aria-pressed="true">1</button><button class="d-btn" data-fm="2" aria-pressed="false">2</button></div></div>
+      <div><div class="door-col-lbl">Back Wall</div><div class="btn-row"><button class="d-btn active" data-bm="0" aria-pressed="true">0</button><button class="d-btn" data-bm="1" aria-pressed="false">1</button><button class="d-btn" data-bm="2" aria-pressed="false">2</button></div></div>
     </div>
   </div>
   <!-- SPECS -->
@@ -533,13 +533,15 @@ function visibleFrontSegments(W, doors, pad = 0.45) {
   return segs;
 }
 
-function addJointLines(group, W, L, h, mat, frontDoors = []) {
+function addJointLines(group, W, L, h, mat, frontDoors = [], backDoors = []) {
   const every = Math.max(8, Math.min(14, W / 5));
   for (let x = -W / 2 + every; x < W / 2 - 0.1; x += every) {
     if (!doorExclusions(frontDoors, 0.65).some(ex => x >= ex.min && x <= ex.max)) {
       addBox(group, mat, 0.06, h * 0.82, 0.04, x, h / 2, -0.285);
     }
-    addBox(group, mat, 0.06, h * 0.82, 0.04, x, h / 2, L + 0.285);
+    if (!doorExclusions(backDoors, 0.65).some(ex => x >= ex.min && x <= ex.max)) {
+      addBox(group, mat, 0.06, h * 0.82, 0.04, x, h / 2, L + 0.285);
+    }
   }
   for (let z = every; z < L - 0.1; z += every) {
     addBox(group, mat, 0.04, h * 0.82, 0.06, -W / 2 - 0.285, h / 2, z);
@@ -549,9 +551,9 @@ function addJointLines(group, W, L, h, mat, frontDoors = []) {
 
 function foundationNote() {
   const found = FOUNDATIONS[cfg.foundation];
-  if (cfg.foundation === 'grade_beam') return `${found.label}: ${cfg.foundHeight} ft exposed beam, segmented around front door openings.`;
+  if (cfg.foundation === 'grade_beam') return `${found.label}: ${cfg.foundHeight} ft exposed beam, segmented around door openings.`;
   if (cfg.foundation === 'wall') return `${found.label}: ${cfg.foundHeight} ft exposed wall with door openings kept clear.`;
-  if (cfg.foundation === 'concrete_blocks') return `${found.label}: ${cfg.foundHeight} ft high blocks, ${cfg.blockLen} ft block length, with front door gaps.`;
+  if (cfg.foundation === 'concrete_blocks') return `${found.label}: ${cfg.foundHeight} ft high blocks, ${cfg.blockLen} ft block length, with door gaps.`;
   if (cfg.foundation === 'slab') return 'Slab on grade: floor slab and thickened perimeter edge shown at grade.';
   return 'Anchors and a base rail are shown at grade.';
 }
@@ -847,7 +849,7 @@ function makeGableEndWallFabric(W, H, sw, doors) {
 }
 
 // ─── CONCRETE BLOCK FOUNDATION ─────────────────────────────────────────────
-function makeConcreteBlocks(W, L, blockH, blockLen, frontDoors = []) {
+function makeConcreteBlocks(W, L, blockH, blockLen, frontDoors = [], backDoors = []) {
   const group = new THREE.Group();
   const blockW = 2.0; // standard 2ft block width
   const gap = 0.08;   // joint gap between blocks
@@ -855,10 +857,12 @@ function makeConcreteBlocks(W, L, blockH, blockLen, frontDoors = []) {
   const capMat = new THREE.MeshStandardMaterial({ color:0x888078, roughness:0.85, metalness:0.0 });
   const jointMat = new THREE.MeshStandardMaterial({ color:0x706860, roughness:0.98, metalness:0.0 });
 
-  // Door exclusion zones on the front wall (x-axis ranges to skip)
-  const exclusions = frontDoors.map(d => ({ min: d.cx - d.w/2 - 0.3, max: d.cx + d.w/2 + 0.3 }));
+  // Door exclusion zones on the front/back walls (x-axis ranges to skip)
+  const toExclusions = doors => doors.map(d => ({ min: d.cx - d.w/2 - 0.3, max: d.cx + d.w/2 + 0.3 }));
+  const frontExclusions = toExclusions(frontDoors);
+  const backExclusions  = toExclusions(backDoors);
 
-  function placeBlocks(x1, z1, x2, z2, useExclusions = false) {
+  function placeBlocks(x1, z1, x2, z2, exclusions = null) {
     const dx = x2 - x1, dz = z2 - z1;
     const wallLen = Math.sqrt(dx * dx + dz * dz);
     const angle = Math.atan2(dz, dx);
@@ -871,8 +875,8 @@ function makeConcreteBlocks(W, L, blockH, blockLen, frontDoors = []) {
       const cx = x1 + Math.cos(angle) * centerDist;
       const cz = z1 + Math.sin(angle) * centerDist;
 
-      // Skip blocks that overlap a front door opening.
-      if (useExclusions && exclusions.some(ex => cx + blockLen / 2 >= ex.min && cx - blockLen / 2 <= ex.max)) continue;
+      // Skip blocks that overlap a door opening on this wall.
+      if (exclusions && exclusions.some(ex => cx + blockLen / 2 >= ex.min && cx - blockLen / 2 <= ex.max)) continue;
 
       // Main block
       const block = new THREE.Mesh(new THREE.BoxGeometry(blockLen, blockH, blockW), mat);
@@ -910,16 +914,16 @@ function makeConcreteBlocks(W, L, blockH, blockLen, frontDoors = []) {
   // Front/back walls run full width. Side walls inset by blockW/2 at each end so
   // the corner block comes only from the front/back wall — no 3D overlap.
   const half = blockW / 2;
-  placeBlocks(-W/2, 0, W/2, 0, true);           // Front  (full width, skip under doors)
-  placeBlocks(-W/2, L, W/2, L);                 // Back   (full width)
-  placeBlocks(-W/2, half, -W/2, L - half);      // Left   (inset at ends)
-  placeBlocks( W/2, half,  W/2, L - half);      // Right  (inset at ends)
+  placeBlocks(-W/2, 0, W/2, 0, frontExclusions);  // Front  (full width, skip under doors)
+  placeBlocks(-W/2, L, W/2, L, backExclusions);   // Back   (full width, skip under doors)
+  placeBlocks(-W/2, half, -W/2, L - half);        // Left   (inset at ends)
+  placeBlocks( W/2, half,  W/2, L - half);        // Right  (inset at ends)
 
   return group;
 }
 
 // ─── FOUNDATION ───────────────────────────────────────────────────────────────
-function makeFoundation(W, L, type, height, doors = []) {
+function makeFoundation(W, L, type, height, frontDoors = [], backDoors = []) {
   const group = new THREE.Group();
   const concMat = new THREE.MeshStandardMaterial({ color:0xa79d91, roughness:0.9, metalness:0.0 });
   const edgeMat = new THREE.MeshStandardMaterial({ color:0x7e766d, roughness:0.92, metalness:0.0 });
@@ -950,19 +954,21 @@ function makeFoundation(W, L, type, height, doors = []) {
     const t = type === 'grade_beam' ? 0.65 : 0.8;
     const h = height;
     const capH = 0.16;
-    visibleFrontSegments(W + t * 2, doors, 0.55).forEach(seg => {
-      const len = seg.x2 - seg.x1;
-      const cx = (seg.x1 + seg.x2) / 2;
-      addBox(group, concMat, len, h, t, cx, h / 2, 0);
-      addBox(group, edgeMat, len, capH, t + 0.12, cx, h + capH / 2, 0);
-    });
-    addBox(group, concMat, W + t * 2, h, t, 0, h / 2, L);
-    addBox(group, edgeMat, W + t * 2 + 0.1, capH, t + 0.12, 0, h + capH / 2, L);
+    const addRun = (z, runDoors) => {
+      visibleFrontSegments(W + t * 2, runDoors, 0.55).forEach(seg => {
+        const len = seg.x2 - seg.x1;
+        const cx = (seg.x1 + seg.x2) / 2;
+        addBox(group, concMat, len, h, t, cx, h / 2, z);
+        addBox(group, edgeMat, len, capH, t + 0.12, cx, h + capH / 2, z);
+      });
+    };
+    addRun(0, frontDoors);
+    addRun(L, backDoors);
     addBox(group, concMat, t, h, L, -W/2 - t/2, h/2, L/2);
     addBox(group, concMat, t, h, L,  W/2 + t/2, h/2, L/2);
     addBox(group, edgeMat, t + 0.12, capH, L, -W/2 - t/2, h + capH / 2, L/2);
     addBox(group, edgeMat, t + 0.12, capH, L,  W/2 + t/2, h + capH / 2, L/2);
-    if (type === 'wall') addJointLines(group, W, L, h, jointMat, doors);
+    if (type === 'wall') addJointLines(group, W, L, h, jointMat, frontDoors, backDoors);
 
   } else if (type === 'slab') {
     addBox(group, concMat, W, 0.32, L, 0, 0.16, L/2);
@@ -975,30 +981,56 @@ function makeFoundation(W, L, type, height, doors = []) {
       addBox(group, edgeMat, ew, 0.62, el, ex, -0.1, ez);
     }
   } else if (type === 'concrete_blocks') {
-    const blocks = makeConcreteBlocks(W, L, height, cfg.blockLen || 10, doors);
+    const blocks = makeConcreteBlocks(W, L, height, cfg.blockLen || 10, frontDoors, backDoors);
     group.add(blocks);
   }
 
   return group;
 }
 
+// A door wider than ~24% of the building width gets silently capped in getDoorLayout().
+// Keep the sliders (and stored cfg) in sync with that real limit so the number shown
+// always matches what's actually rendered.
+function syncGarageWidthLimits(W) {
+  const maxGW = Math.max(8, Math.floor(W * 0.24));
+  [['frontGarageWidth', 'sl-fgw', 'val-fgw'], ['backGarageWidth', 'sl-bgw', 'val-bgw']].forEach(([key, sliderId, valId]) => {
+    const sl = document.getElementById(sliderId);
+    sl.max = maxGW;
+    if (cfg[key] > maxGW) {
+      cfg[key] = maxGW;
+      sl.value = maxGW;
+      document.getElementById(valId).textContent = maxGW;
+    }
+  });
+}
+
 // ─── ASSEMBLE BUILDING ────────────────────────────────────────────────────────
 function buildBuilding() {
   if (building) {
+    // Every helper below (trusses, doors, foundations, blocks...) creates its own
+    // materials rather than sharing `mats`, so dispose everything actually attached
+    // to the outgoing building — not just the few tracked in `mats` — or rebuilding
+    // on every slider drag leaks a growing pile of compiled GPU materials.
     const geos = new Set();
-    building.traverse(o => { if (o.isMesh) geos.add(o.geometry); });
+    const oldMats = new Set();
+    building.traverse(o => {
+      if (!o.isMesh) return;
+      geos.add(o.geometry);
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m && oldMats.add(m));
+    });
     geos.forEach(g => g.dispose());
-    Object.values(mats).forEach(m => m && m.dispose());
+    oldMats.forEach(m => m.dispose());
     scene.remove(building);
   }
 
   const W = cfg.width, L = cfg.length, H = peakH();
+  syncGarageWidthLimits(W);
   const ser = getSeries(), pro = getProfile();
   const heavy = ser.ribWeight === 'heavy';
   const lift  = foundLift();
   const frontDoors = getDoorLayout('front');
   const backDoors = getDoorLayout('back');
-  const doors = frontDoors;
+  const doorExtend = (cfg.foundation === 'grade_beam' || cfg.foundation === 'wall' || cfg.foundation === 'concrete_blocks') ? lift : 0;
   const col = new THREE.Color(cfg.color);
 
   mats.fabric  = new THREE.MeshStandardMaterial({ color:col.clone(), roughness:0.68, metalness:0.0, side:THREE.DoubleSide });
@@ -1014,8 +1046,8 @@ function buildBuilding() {
   pad.receiveShadow = true;
   building.add(pad);
 
-  // Foundation (always at grade) — pass front-wall doors so blocks/walls can gap at openings
-  const found = makeFoundation(W, L, cfg.foundation, cfg.foundHeight, doors);
+  // Foundation (always at grade) — pass both end-wall door lists so blocks/walls can gap at openings on either side
+  const found = makeFoundation(W, L, cfg.foundation, cfg.foundHeight, frontDoors, backDoors);
   building.add(found);
 
   // Main structure group (lifted by foundation)
@@ -1034,7 +1066,6 @@ function buildBuilding() {
       const ew1 = new THREE.Mesh(makeEndWallShape(W, H, frontDoors), mats.wall);
       ew1.castShadow = true;
       structure.add(ew1);
-      const doorExtend = (cfg.foundation === 'grade_beam' || cfg.foundation === 'wall' || cfg.foundation === 'concrete_blocks') ? lift : 0;
       const fr1 = makeEndWallFraming(W, H, frontDoors, heavy, lift, true, doorExtend);
       structure.add(fr1);
     }
@@ -1044,7 +1075,7 @@ function buildBuilding() {
       const ew2 = new THREE.Mesh(makeEndWallShape(W, H, backDoors), mats.wall);
       ew2.position.z = L; ew2.rotation.y = Math.PI; ew2.castShadow = true;
       structure.add(ew2);
-      const fr2 = makeEndWallFraming(W, H, backDoors, heavy, lift, true, 0);
+      const fr2 = makeEndWallFraming(W, H, backDoors, heavy, lift, true, doorExtend);
       fr2.position.z = L; fr2.rotation.y = Math.PI;
       structure.add(fr2);
     }
@@ -1087,15 +1118,17 @@ function buildBuilding() {
     if (cfg.frontWall) {
       const ew1 = new THREE.Mesh(makeGableEndWallFabric(W, H, sw, frontDoors), mats.wall);
       ew1.castShadow = true; structure.add(ew1);
-      const arDoorExtend = (cfg.foundation === 'grade_beam' || cfg.foundation === 'wall' || cfg.foundation === 'concrete_blocks') ? lift : 0;
-      const df = makeEndWallFraming(W, H, frontDoors, heavy, lift, false, arDoorExtend);
-      structure.add(df);
+      const df1 = makeEndWallFraming(W, H, frontDoors, heavy, lift, false, doorExtend);
+      structure.add(df1);
     }
 
     // Back end wall
     if (cfg.backWall) {
       const ew2 = new THREE.Mesh(makeGableEndWallFabric(W, H, sw, backDoors), mats.wall);
       ew2.position.z = L; ew2.rotation.y = Math.PI; structure.add(ew2);
+      const df2 = makeEndWallFraming(W, H, backDoors, heavy, lift, false, doorExtend);
+      df2.position.z = L; df2.rotation.y = Math.PI;
+      structure.add(df2);
     }
 
     // Portal frames along length
@@ -1176,7 +1209,11 @@ function updateUI() {
   document.getElementById('found-note').textContent = note;
   document.getElementById('foundation-badge').innerHTML = `<strong>${found.label}</strong><span>${note}</span>`;
 
-  const p = new URLSearchParams({ series:getSeries().badge, profile:getProfile().label, width:W, length:L, height:(H+lift).toFixed(1), colour:COLOR_NAMES[cfg.color]||cfg.color, foundation:found.label, frontWall:cfg.frontWall, backWall:cfg.backWall, frontGarage:cfg.frontGarage, backGarage:cfg.backGarage, frontMan:cfg.frontMan, backMan:cfg.backMan, frontGarageWidth:cfg.frontGarageWidth, frontGarageHeight:cfg.frontGarageHeight, backGarageWidth:cfg.backGarageWidth, backGarageHeight:cfg.backGarageHeight, trussSpacing:cfg.trussSpacing });
+  const quoteParams = { series:getSeries().badge, profile:getProfile().label, width:W, length:L, height:(H+lift).toFixed(1), colour:COLOR_NAMES[cfg.color]||cfg.color, foundation:found.label, frontWall:cfg.frontWall, backWall:cfg.backWall, frontGarage:cfg.frontGarage, backGarage:cfg.backGarage, frontMan:cfg.frontMan, backMan:cfg.backMan, frontGarageWidth:cfg.frontGarageWidth, frontGarageHeight:cfg.frontGarageHeight, backGarageWidth:cfg.backGarageWidth, backGarageHeight:cfg.backGarageHeight, trussSpacing:cfg.trussSpacing };
+  if (found.hasHeight) quoteParams.foundationHeight = cfg.foundHeight;
+  if (found.hasBlockLen) quoteParams.blockLength = cfg.blockLen;
+  if (cfg.series === 'AR') quoteParams.sidewall = cfg.sidewall;
+  const p = new URLSearchParams(quoteParams);
   document.getElementById('quote-link').href = `contact.html?${p}`;
 }
 
@@ -1196,11 +1233,11 @@ function rebuildUI() {
     profiles.forEach(k => {
       const b = document.createElement('button');
       b.className = 'p-btn' + (k === cfg.profile ? ' active' : '');
+      b.setAttribute('aria-pressed', k === cfg.profile ? 'true' : 'false');
       b.textContent = ser.profiles[k].label; b.dataset.profile = k;
       b.addEventListener('click', () => {
         cfg.profile = k;
-        pb.querySelectorAll('.p-btn').forEach(x => x.classList.remove('active'));
-        b.classList.add('active');
+        setActive(pb.querySelectorAll('.p-btn'), b);
         pd.textContent = getProfile().desc;
         rebuildWidths(); rebuildLength(); buildBuilding();
       });
@@ -1223,11 +1260,11 @@ function rebuildWidths() {
   widths.forEach(w => {
     const b = document.createElement('button');
     b.className = 'w-btn' + (w === cfg.width ? ' active' : '');
+    b.setAttribute('aria-pressed', w === cfg.width ? 'true' : 'false');
     b.textContent = w + "'"; b.dataset.width = w;
     b.addEventListener('click', () => {
       cfg.width = +b.dataset.width;
-      wb.querySelectorAll('.w-btn').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
+      setActive(wb.querySelectorAll('.w-btn'), b);
       buildBuilding();
     });
     wb.appendChild(b);
@@ -1263,11 +1300,11 @@ function rebuildLength() {
       validLengths.forEach(l => {
         const b = document.createElement('button');
         b.className = 'fl-btn' + (l === cfg.length ? ' active' : '');
+        b.setAttribute('aria-pressed', l === cfg.length ? 'true' : 'false');
         b.textContent = l + ' ft';
         b.addEventListener('click', () => {
           cfg.length = l;
-          fb.querySelectorAll('.fl-btn').forEach(x => x.classList.remove('active'));
-          b.classList.add('active');
+          setActive(fb.querySelectorAll('.fl-btn'), b);
           buildBuilding();
         });
         fb.appendChild(b);
@@ -1294,12 +1331,18 @@ function rebuildLength() {
 
 // ─── EVENTS ───────────────────────────────────────────────────────────────────
 
+// Marks btn active/pressed within its group and clears the rest, for both styling and a11y.
+function setActive(group, btn) {
+  group.forEach(x => { x.classList.remove('active'); x.setAttribute('aria-pressed', 'false'); });
+  btn.classList.add('active');
+  btn.setAttribute('aria-pressed', 'true');
+}
+
 // Series
 document.querySelectorAll('.s-btn').forEach(b => b.addEventListener('click', () => {
   cfg.series = b.dataset.series;
   cfg.profile = SERIES[cfg.series].defaultProfile;
-  document.querySelectorAll('.s-btn').forEach(x => x.classList.remove('active'));
-  b.classList.add('active');
+  setActive(document.querySelectorAll('.s-btn'), b);
   rebuildUI(); buildBuilding();
 }));
 
@@ -1322,8 +1365,7 @@ document.getElementById('sl-sw').addEventListener('input', e => {
 // Foundation type
 document.querySelectorAll('.f-btn').forEach(b => b.addEventListener('click', () => {
   cfg.foundation = b.dataset.found;
-  document.querySelectorAll('.f-btn').forEach(x => x.classList.remove('active'));
-  b.classList.add('active');
+  setActive(document.querySelectorAll('.f-btn'), b);
   const fd = FOUNDATIONS[cfg.foundation];
   document.getElementById('found-desc').textContent = fd.desc;
   const hw = document.getElementById('found-height-wrap');
@@ -1384,35 +1426,34 @@ document.querySelectorAll('[data-wall]').forEach(b => b.addEventListener('click'
   const side = b.dataset.wall;
   const enabled = b.dataset.wallValue === '1';
   cfg[side === 'front' ? 'frontWall' : 'backWall'] = enabled;
-  b.parentElement.querySelectorAll('[data-wall]').forEach(x => x.classList.remove('active'));
-  b.classList.add('active');
+  setActive(b.parentElement.querySelectorAll('[data-wall]'), b);
   buildBuilding();
 }));
 
 // Front garage doors
 document.querySelectorAll('[data-fg]').forEach(b => b.addEventListener('click', () => {
   cfg.frontGarage = +b.dataset.fg;
-  document.querySelectorAll('[data-fg]').forEach(x => x.classList.remove('active'));
-  b.classList.add('active'); buildBuilding();
+  setActive(document.querySelectorAll('[data-fg]'), b);
+  buildBuilding();
 }));
 
 // Back garage doors
 document.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', () => {
   cfg.backGarage = +b.dataset.bg;
-  document.querySelectorAll('[data-bg]').forEach(x => x.classList.remove('active'));
-  b.classList.add('active'); buildBuilding();
+  setActive(document.querySelectorAll('[data-bg]'), b);
+  buildBuilding();
 }));
 
 // Front and back man doors
 document.querySelectorAll('[data-fm]').forEach(b => b.addEventListener('click', () => {
   cfg.frontMan = +b.dataset.fm;
-  document.querySelectorAll('[data-fm]').forEach(x => x.classList.remove('active'));
-  b.classList.add('active'); buildBuilding();
+  setActive(document.querySelectorAll('[data-fm]'), b);
+  buildBuilding();
 }));
 document.querySelectorAll('[data-bm]').forEach(b => b.addEventListener('click', () => {
   cfg.backMan = +b.dataset.bm;
-  document.querySelectorAll('[data-bm]').forEach(x => x.classList.remove('active'));
-  b.classList.add('active'); buildBuilding();
+  setActive(document.querySelectorAll('[data-bm]'), b);
+  buildBuilding();
 }));
 
 // Independent garage sizes
