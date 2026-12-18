@@ -89,9 +89,16 @@
     .spec-l { font-size: 0.59rem; color: #aaa; margin-top: 1px; text-transform: uppercase; letter-spacing: 0.05em; }
 
     .cfg-cta { padding: 13px; }
-    .quote-btn { display: block; width: 100%; padding: 12px; background: #111; color: #fff; text-decoration: none; text-align: center; border-radius: 8px; font-size: 0.87rem; font-weight: 700; letter-spacing: 0.03em; transition: background .12s; }
+    .quote-btn { display: block; width: 100%; padding: 12px; background: #111; color: #fff; text-decoration: none; text-align: center; border-radius: 8px; font-size: 0.87rem; font-weight: 700; letter-spacing: 0.03em; transition: background .12s; border: none; cursor: pointer; font-family: inherit; }
     .quote-btn:hover { background: #2a2a2a; }
+    .quote-btn:disabled { background: #888; cursor: default; }
     .quote-note { font-size: 0.67rem; color: #bbb; text-align: center; margin-top: 7px; }
+    .qf-group { margin-bottom: 8px; }
+    .qf-error { font-size: 0.66rem; color: #d33; margin-top: 4px; line-height: 1.4; }
+    .qf-success { text-align: center; padding: 10px 4px; }
+    .qf-success-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+    .qf-success-sub { font-size: 0.76rem; color: #777; line-height: 1.5; }
+    .qf-submit-error { font-size: 0.7rem; color: #d33; text-align: center; margin-top: 8px; }
 
     .cfg-viewport { flex: 1; position: relative; min-width: 0; overflow: hidden; }
     #three-canvas { display: block; }
@@ -301,8 +308,9 @@
   <!-- LOCATION -->
   <div class="cfg-sec">
     <div class="cfg-sec-ttl">Project Location</div>
-    <input type="text" id="inp-address" class="form-input-cfg" placeholder="Street address (optional)" autocomplete="street-address">
-    <input type="text" id="inp-postal" class="form-input-cfg" placeholder="Postal code" autocomplete="postal-code" style="margin-top:7px">
+    <input type="text" id="inp-address" class="form-input-cfg" placeholder="Street address (optional)" autocomplete="street-address" maxlength="200">
+    <input type="text" id="inp-postal" class="form-input-cfg" placeholder="Postal code *" autocomplete="postal-code" maxlength="10" style="margin-top:7px" aria-describedby="err-postal">
+    <div id="err-postal" class="qf-error" role="alert" style="display:none">Valid Canadian postal code required (e.g. K9J 7A1)</div>
   </div>
 
   <!-- SPECS -->
@@ -317,9 +325,32 @@
     </div>
   </div>
 
-  <div class="cfg-cta">
-    <a class="quote-btn" id="quote-link" href="contact.html">Get a Quote</a>
-    <div class="quote-note">Free · No obligation · Fast response</div>
+  <div class="cfg-cta" id="quote-cta">
+    <form id="quote-form" novalidate>
+      <!-- Honeypot — hidden from humans, filled by bots -->
+      <input type="text" name="_gotcha" id="qf-gotcha" style="display:none" tabindex="-1" autocomplete="off">
+
+      <div class="qf-group">
+        <input type="text" id="qf-name" class="form-input-cfg" placeholder="Your name *" autocomplete="name" maxlength="100" aria-describedby="err-name">
+        <div id="err-name" class="qf-error" role="alert" style="display:none">Your name is required</div>
+      </div>
+      <div class="qf-group">
+        <input type="tel" id="qf-phone" class="form-input-cfg" placeholder="Phone number *" autocomplete="tel" maxlength="30" aria-describedby="err-phone">
+        <div id="err-phone" class="qf-error" role="alert" style="display:none">A valid phone number is required</div>
+      </div>
+      <div class="qf-group">
+        <input type="email" id="qf-email" class="form-input-cfg" placeholder="Email address *" autocomplete="email" maxlength="200" aria-describedby="err-email">
+        <div id="err-email" class="qf-error" role="alert" style="display:none">A valid email address is required</div>
+      </div>
+
+      <div id="qf-submit-error" class="qf-submit-error" style="display:none"></div>
+      <button type="submit" class="quote-btn" id="qf-submit">Get a Quote</button>
+      <div class="quote-note">Free · No obligation · Fast response</div>
+    </form>
+    <div id="qf-success" class="qf-success" style="display:none">
+      <div class="qf-success-title">Thanks — request sent!</div>
+      <div class="qf-success-sub">We've got your full building spec and will follow up within one business day. Prefer to talk now? Call <a href="tel:18442426837" style="color:#111;font-weight:600">1-844-242-6837</a>.</div>
+    </div>
   </div>
 
 </aside>
@@ -401,8 +432,7 @@ const cfg = {
   frontGarageWidth:12, frontGarageHeight:10,
   backGarageWidth:12, backGarageHeight:10,
   foundation:'anchor', foundHeight:2, sidewall:13, blockLen:10,
-  trussSpacing:8,
-  usage:'', address:'', postalCode:''
+  trussSpacing:8
 };
 
 const getSeries  = () => SERIES[cfg.series];
@@ -1355,16 +1385,164 @@ function updateUI() {
   const note = foundationNote();
   document.getElementById('found-note').textContent = note;
   document.getElementById('foundation-badge').innerHTML = `<strong>${found.label}</strong><span>${note}</span>`;
+}
 
-  const quoteParams = { series:getSeries().badge, profile:getProfile().label, width:W, length:L, height:(H+lift).toFixed(1), colour:COLOR_NAMES[cfg.color]||cfg.color, foundation:found.label, frontWall:cfg.frontWall, backWall:cfg.backWall, frontGarage:cfg.frontGarage, backGarage:cfg.backGarage, frontMan:cfg.frontMan, backMan:cfg.backMan, frontGarageWidth:cfg.frontGarageWidth, frontGarageHeight:cfg.frontGarageHeight, backGarageWidth:cfg.backGarageWidth, backGarageHeight:cfg.backGarageHeight, trussSpacing:cfg.trussSpacing };
-  if (found.hasHeight) quoteParams.foundationHeight = cfg.foundHeight;
-  if (found.hasBlockLen) quoteParams.blockLength = cfg.blockLen;
-  if (cfg.series === 'AR') quoteParams.sidewall = cfg.sidewall;
-  if (cfg.usage) quoteParams.usage = cfg.usage;
-  if (cfg.address) quoteParams.address = cfg.address;
-  if (cfg.postalCode) quoteParams.postalCode = cfg.postalCode;
-  const p = new URLSearchParams(quoteParams);
-  document.getElementById('quote-link').href = `contact.html?${p}`;
+// ─── QUOTE SUBMISSION ──────────────────────────────────────────────────────
+// Builds the full building spec as both a structured payload (individual,
+// labeled fields — not just one catch-all message) and a human-readable
+// summary for the email body, from the live cfg/geometry at submit time.
+function buildSpecPayload() {
+  const W = cfg.width, L = cfg.length, H = peakH(), lift = foundLift();
+  const found = FOUNDATIONS[cfg.foundation];
+  const payload = {
+    series: getSeries().badge,
+    profile: getProfile().label,
+    width_ft: W,
+    length_ft: L,
+    height_ft: (H + lift).toFixed(1),
+    colour: COLOR_NAMES[cfg.color] || cfg.color,
+    foundation: found.label,
+    front_wall: cfg.frontWall ? 'On' : 'Open (no wall)',
+    back_wall: cfg.backWall ? 'On' : 'Open (no wall)',
+    front_garage_doors: cfg.frontGarage,
+    front_garage_size_ft: cfg.frontGarage > 0 ? `${cfg.frontGarageWidth} x ${cfg.frontGarageHeight}` : '',
+    back_garage_doors: cfg.backGarage,
+    back_garage_size_ft: cfg.backGarage > 0 ? `${cfg.backGarageWidth} x ${cfg.backGarageHeight}` : '',
+    front_man_doors: cfg.frontMan,
+    back_man_doors: cfg.backMan,
+    truss_spacing_ft: cfg.trussSpacing
+  };
+  if (found.hasHeight) payload.foundation_height_ft = cfg.foundHeight;
+  if (found.hasBlockLen) payload.block_length_ft = cfg.blockLen;
+  if (cfg.series === 'AR') payload.sidewall_height_ft = cfg.sidewall;
+  return payload;
+}
+
+function wallSummary(wallState, nG, gSize, nM) {
+  if (wallState === 'Open (no wall)') return 'open (no wall)';
+  const parts = [];
+  if (nG > 0) parts.push(`${nG} garage door${nG > 1 ? 's' : ''} (${gSize} ft)`);
+  if (nM > 0) parts.push(`${nM} man door${nM > 1 ? 's' : ''}`);
+  return parts.length ? parts.join(', ') : 'no doors';
+}
+
+function buildSpecSummary(spec) {
+  const lines = [
+    'MegaDome Configurator Request',
+    `Series: ${spec.series} · ${spec.profile}`,
+    `Size: ${spec.width_ft} ft W x ${spec.length_ft} ft L x ${spec.height_ft} ft H`,
+    `Colour: ${spec.colour}`,
+    `Foundation: ${spec.foundation}` +
+      (spec.foundation_height_ft ? ` (${spec.foundation_height_ft} ft)` : '') +
+      (spec.block_length_ft ? `, ${spec.block_length_ft} ft block length` : '')
+  ];
+  if (spec.sidewall_height_ft) lines.push(`Sidewall height: ${spec.sidewall_height_ft} ft`);
+  lines.push(`Front wall: ${wallSummary(spec.front_wall, spec.front_garage_doors, spec.front_garage_size_ft, spec.front_man_doors)}`);
+  lines.push(`Back wall: ${wallSummary(spec.back_wall, spec.back_garage_doors, spec.back_garage_size_ft, spec.back_man_doors)}`);
+  lines.push(`Truss spacing: ${spec.truss_spacing_ft} ft`);
+  return lines.join('\n');
+}
+
+// Matches contact.html's existing validation patterns so the two forms behave
+// consistently site-wide.
+const QF_EMAIL  = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const QF_PHONE  = /^(\+?1[-.\s]?)?(\(?\d{3}\)?[-.\s]?)?\d{3}[-.\s]?\d{4}$/;
+const QF_POSTAL = /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/; // Canadian postal code
+const QF_INJECT = /[<>]/; // reject angle brackets in free-text fields — belt-and-suspenders
+                           // against HTML/script injection if this data is ever rendered
+                           // elsewhere (e.g. an admin inbox view) without escaping.
+const qfPageLoadTime = Date.now();
+
+function qfShowError(fieldId, errId, isValid) {
+  const field = document.getElementById(fieldId);
+  const err = document.getElementById(errId);
+  err.style.display = isValid ? 'none' : 'block';
+  field.style.borderColor = isValid ? '' : '#d33';
+  field.setAttribute('aria-invalid', isValid ? 'false' : 'true');
+}
+
+async function submitQuoteForm(e) {
+  e.preventDefault();
+
+  // Honeypot — bots fill every field including hidden ones. A real visitor can
+  // never trigger this, so it's safe to pretend success and not tip off the bot.
+  if (document.getElementById('qf-gotcha').value) {
+    showQuoteSuccess();
+    return;
+  }
+  // Time check (same 4s threshold as contact.html) — catches instant bot
+  // submissions. Unlike the honeypot, a fast real visitor (e.g. browser
+  // autofill + an immediate click) *can* hit this, so stay silent rather than
+  // claim success for a request that was never actually sent.
+  if ((Date.now() - qfPageLoadTime) < 4000) return;
+
+  const name = document.getElementById('qf-name').value.trim();
+  const phone = document.getElementById('qf-phone').value.trim();
+  const email = document.getElementById('qf-email').value.trim();
+  const address = document.getElementById('inp-address').value.trim();
+  const postal = document.getElementById('inp-postal').value.trim();
+  const usage = document.getElementById('sel-usage').value;
+
+  const nameOk = name.length >= 2 && name.length <= 100 && !QF_INJECT.test(name);
+  const phoneOk = QF_PHONE.test(phone);
+  const emailOk = QF_EMAIL.test(email) && email.length <= 200;
+  const postalOk = QF_POSTAL.test(postal);
+  const addressOk = address.length <= 200 && !QF_INJECT.test(address);
+
+  qfShowError('qf-name', 'err-name', nameOk);
+  qfShowError('qf-phone', 'err-phone', phoneOk);
+  qfShowError('qf-email', 'err-email', emailOk);
+  qfShowError('inp-postal', 'err-postal', postalOk);
+
+  if (!nameOk || !phoneOk || !emailOk || !postalOk || !addressOk) {
+    if (!addressOk) {
+      document.getElementById('qf-submit-error').textContent = 'Please remove special characters (< >) from the address field.';
+      document.getElementById('qf-submit-error').style.display = 'block';
+    }
+    return;
+  }
+
+  const submitErr = document.getElementById('qf-submit-error');
+  submitErr.style.display = 'none';
+  const btn = document.getElementById('qf-submit');
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+
+  const spec = buildSpecPayload();
+  const payload = Object.assign({
+    _subject: 'New MegaDome Configurator Quote Request',
+    name, phone, email,
+    project_address: address,
+    postal_code: postal,
+    intended_use: usage,
+    project_summary: buildSpecSummary(spec) +
+      (usage ? `\nIntended use: ${usage}` : '') +
+      (address ? `\nProject address: ${address}` : '') +
+      `\nPostal code: ${postal}`
+  }, spec);
+
+  try {
+    const res = await fetch('https://formspree.io/f/mzdjqoan', {
+      method: 'POST',
+      headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      showQuoteSuccess();
+    } else {
+      throw new Error('submit failed');
+    }
+  } catch (err) {
+    submitErr.textContent = 'Something went wrong sending your request — please call us at 1-844-242-6837 or try again.';
+    submitErr.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = 'Get a Quote';
+  }
+}
+
+function showQuoteSuccess() {
+  document.getElementById('quote-form').style.display = 'none';
+  document.getElementById('qf-success').style.display = 'block';
 }
 
 function rebuildUI() {
@@ -1614,19 +1792,10 @@ document.querySelectorAll('[data-bm]').forEach(b => b.addEventListener('click', 
     buildBuilding();
   });
 });
-// Usage / project location — these don't affect the 3D model, only the quote link
-document.getElementById('sel-usage').addEventListener('change', e => {
-  cfg.usage = e.target.value;
-  updateUI();
-});
-document.getElementById('inp-address').addEventListener('input', e => {
-  cfg.address = e.target.value;
-  updateUI();
-});
-document.getElementById('inp-postal').addEventListener('input', e => {
-  cfg.postalCode = e.target.value;
-  updateUI();
-});
+// Quote form submission — usage/address/postal code are read directly from
+// their inputs at submit time (see submitQuoteForm), not tracked in cfg, since
+// they don't affect the 3D model.
+document.getElementById('quote-form').addEventListener('submit', submitQuoteForm);
 
 // Reset camera
 document.getElementById('reset-cam').addEventListener('click', fitCamera);
