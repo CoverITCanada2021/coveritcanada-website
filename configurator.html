@@ -283,8 +283,8 @@
   <!-- USAGE -->
   <div class="cfg-sec">
     <div class="cfg-sec-ttl">Project Usage</div>
-    <select id="sel-usage" class="form-select-cfg">
-      <option value="">Select intended use...</option>
+    <select id="sel-usage" class="form-select-cfg" aria-describedby="err-usage">
+      <option value="">Select intended use... *</option>
       <optgroup label="Agricultural">
         <option>Agricultural bulk warehousing</option>
         <option>Non-bulk agricultural use</option>
@@ -303,6 +303,7 @@
         <option>Public place</option>
       </optgroup>
     </select>
+    <div id="err-usage" class="qf-error" role="alert" style="display:none">Please select the intended use</div>
   </div>
 
   <!-- LOCATION -->
@@ -1487,14 +1488,16 @@ async function submitQuoteForm(e) {
   const phoneOk = QF_PHONE.test(phone);
   const emailOk = QF_EMAIL.test(email) && email.length <= 200;
   const postalOk = QF_POSTAL.test(postal);
+  const usageOk = usage !== '';
   const addressOk = address.length <= 200 && !QF_INJECT.test(address);
 
   qfShowError('qf-name', 'err-name', nameOk);
   qfShowError('qf-phone', 'err-phone', phoneOk);
   qfShowError('qf-email', 'err-email', emailOk);
   qfShowError('inp-postal', 'err-postal', postalOk);
+  qfShowError('sel-usage', 'err-usage', usageOk);
 
-  if (!nameOk || !phoneOk || !emailOk || !postalOk || !addressOk) {
+  if (!nameOk || !phoneOk || !emailOk || !postalOk || !usageOk || !addressOk) {
     if (!addressOk) {
       document.getElementById('qf-submit-error').textContent = 'Please remove special characters (< >) from the address field.';
       document.getElementById('qf-submit-error').style.display = 'block';
