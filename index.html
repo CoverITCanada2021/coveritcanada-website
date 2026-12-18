@@ -467,7 +467,8 @@
         <div class="grid-form-inner">
           <div class="form-group" style="margin-bottom:0">
             <label class="form-label" style="color:rgba(255,255,255,0.4)">Your Name</label>
-            <input type="text" name="Name" placeholder="John Smith" class="form-input" style="background:#1a1a1a;border-color:rgba(255,255,255,0.1);color:#fff">
+            <input type="text" name="Name" id="pf-name" placeholder="John Smith" class="form-input" style="background:#1a1a1a;border-color:rgba(255,255,255,0.1);color:#fff" maxlength="100" aria-describedby="pf-name-err">
+            <div id="pf-name-err" class="form-error" role="alert">Please remove special characters (&lt; &gt;)</div>
           </div>
           <div class="form-group" style="margin-bottom:0">
             <label class="form-label" style="color:rgba(255,255,255,0.4)">Ontario Postal Code <span style="color:#e05a2b">*</span></label>
@@ -517,7 +518,7 @@
           </div>
           <div class="form-group" style="margin-bottom:0">
             <label class="form-label" style="color:rgba(255,255,255,0.4)">Length (feet)</label>
-            <input type="text" name="Length" placeholder="e.g. 120'" class="form-input" style="background:#1a1a1a;border-color:rgba(255,255,255,0.1);color:#fff">
+            <input type="text" name="Length" id="pf-length" placeholder="e.g. 120'" class="form-input" style="background:#1a1a1a;border-color:rgba(255,255,255,0.1);color:#fff" maxlength="20">
           </div>
         </div>
 
@@ -582,6 +583,9 @@
 var PF_PHONE = /^(\+?1[-.\s]?)?(\(?\d{3}\)?[-.\s]?)?\d{3}[-.\s]?\d{4}$/;
 var PF_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 var PF_ONTARIO = /^[KLMNP][0-9][A-Z][0-9][A-Z][0-9]$/;
+// Belt-and-suspenders against HTML/script injection if this data is ever
+// displayed unescaped elsewhere (e.g. an admin inbox view).
+var PF_INJECT = /[<>]/;
 
 function pfField(id, errId, isOk) {
   var el = document.getElementById(id);
@@ -601,16 +605,21 @@ function validatePricingForm(form) {
   var postal = document.getElementById('pf-postal').value.trim().toUpperCase().replace(/\s/g,'');
   var email  = document.getElementById('pf-email').value.trim();
   var phone  = document.getElementById('pf-phone').value.trim();
+  var name   = document.getElementById('pf-name').value.trim();
+  var length = document.getElementById('pf-length').value.trim();
 
   var postalOk = PF_ONTARIO.test(postal);
   var emailOk  = PF_EMAIL.test(email);
   var phoneOk  = PF_PHONE.test(phone);
+  var nameOk   = !PF_INJECT.test(name);
+  var lengthOk = !PF_INJECT.test(length);
 
   pfField('pf-postal', 'pf-postal-err', postalOk);
   pfField('pf-email',  'pf-email-err',  emailOk);
   pfField('pf-phone',  'pf-phone-err',  phoneOk);
+  pfField('pf-name',   'pf-name-err',   nameOk);
 
-  if (!postalOk || !emailOk || !phoneOk) ok = false;
+  if (!postalOk || !emailOk || !phoneOk || !nameOk || !lengthOk) ok = false;
 
   if (ok) {
     var btn = document.getElementById('pf-submit');

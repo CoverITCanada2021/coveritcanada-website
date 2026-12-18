@@ -306,7 +306,8 @@
         <div class="grid-form-inner">
           <div class="form-group" style="margin-bottom:0">
             <label class="form-label" style="color:rgba(255,255,255,0.4)">Your Name</label>
-            <input type="text" name="Name" placeholder="John Smith" class="form-input" style="background:#1a1a1a;border-color:rgba(255,255,255,0.1);color:#fff">
+            <input type="text" name="Name" id="md-name" placeholder="John Smith" class="form-input" style="background:#1a1a1a;border-color:rgba(255,255,255,0.1);color:#fff" maxlength="100" aria-describedby="md-name-err">
+            <div id="md-name-err" class="form-error" role="alert">Please remove special characters (&lt; &gt;)</div>
           </div>
           <div class="form-group" style="margin-bottom:0">
             <label class="form-label" style="color:rgba(255,255,255,0.4)">Ontario Postal Code <span style="color:#e05a2b">*</span></label>
@@ -356,7 +357,7 @@
           </div>
           <div class="form-group" style="margin-bottom:0">
             <label class="form-label" style="color:rgba(255,255,255,0.4)">Length (feet)</label>
-            <input type="text" name="Length" placeholder="e.g. 120'" class="form-input" style="background:#1a1a1a;border-color:rgba(255,255,255,0.1);color:#fff">
+            <input type="text" name="Length" id="md-length" placeholder="e.g. 120'" class="form-input" style="background:#1a1a1a;border-color:rgba(255,255,255,0.1);color:#fff" maxlength="20">
           </div>
         </div>
 
@@ -421,6 +422,9 @@
 var MD_PHONE = /^(\+?1[-.\s]?)?(\(?\d{3}\)?[-.\s]?)?\d{3}[-.\s]?\d{4}$/;
 var MD_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 var MD_ONTARIO = /^[KLMNP][0-9][A-Z][0-9][A-Z][0-9]$/;
+// Belt-and-suspenders against HTML/script injection if this data is ever
+// displayed unescaped elsewhere (e.g. an admin inbox view).
+var MD_INJECT = /[<>]/;
 
 function mdField(id, errId, isOk) {
   var el = document.getElementById(id);
@@ -438,16 +442,21 @@ function validatePricingFormMD(form) {
   var postal = document.getElementById('md-postal').value.trim().toUpperCase().replace(/\s/g,'');
   var email  = document.getElementById('md-email').value.trim();
   var phone  = document.getElementById('md-phone').value.trim();
+  var name   = document.getElementById('md-name').value.trim();
+  var length = document.getElementById('md-length').value.trim();
 
   var postalOk = MD_ONTARIO.test(postal);
   var emailOk  = MD_EMAIL.test(email);
   var phoneOk  = MD_PHONE.test(phone);
+  var nameOk   = !MD_INJECT.test(name);
+  var lengthOk = !MD_INJECT.test(length);
 
   mdField('md-postal', 'md-postal-err', postalOk);
   mdField('md-email',  'md-email-err',  emailOk);
   mdField('md-phone',  'md-phone-err',  phoneOk);
+  mdField('md-name',   'md-name-err',   nameOk);
 
-  var ok = postalOk && emailOk && phoneOk;
+  var ok = postalOk && emailOk && phoneOk && nameOk && lengthOk;
   if (ok) {
     var btn = document.getElementById('md-submit');
     btn.disabled = true;
